@@ -1,0 +1,13 @@
+{
+  "extName": {
+    "message": "TubeRadar — 유튜브 터진 영상 레이더 · AI 대본 분해기",
+    "description": "브라우저, 스토어, 툴바에 표시되는 확장 프로그램 이름."
+  },
+  "extDescription": {
+    "message": "채널 평균 대비 3x·5x·10x+ 터진 유튜브 영상을 배지로 표시하고, 숏츠/롱폼 필터와 로컬 스와이프 파일, BYOK AI 대본 분해기를 제공합니다.",
+    "description": "짧은 설명 (132자 이내)."
+  },
+  "actionTitle": {
+    "message": "TubeRadar — 유튜브 터진 영상 레이더"
+  }
+}
