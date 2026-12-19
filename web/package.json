@@ -1,0 +1,7 @@
+{
+  "name": "tuberadar-web",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "TubeRadar landing page + free YouTube outlier radar & BYOK AI script deconstructor on Cloudflare Workers"
+}
