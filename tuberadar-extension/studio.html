@@ -1,0 +1,219 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>TubeRadar Studio — Swipe File &amp; AI Viral Script Deconstructor</title>
+  <link rel="stylesheet" href="studio.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <img src="icons/icon48.png" alt="" width="30" height="30">
+      <div>
+        <div class="name">TubeRadar Studio</div>
+        <div class="sub">YouTube outlier radar · local-first swipe file · BYOK AI deconstructor</div>
+      </div>
+    </div>
+    <nav class="tabs" id="tabs">
+      <button class="tab" data-tab="swipe">🔖 Swipe File</button>
+      <button class="tab" data-tab="snapshots">📡 Channel Snapshots</button>
+      <button class="tab" data-tab="analyze">✨ AI Deconstructor</button>
+      <button class="tab" data-tab="settings">⚙ Settings &amp; Pro</button>
+    </nav>
+    <span id="proBadge" class="badge">FREE</span>
+  </header>
+
+  <main>
+    <!-- Swipe File -->
+    <section id="view-swipe" class="view">
+      <div class="toolbar">
+        <div class="toolbar-title">Swipe File <span id="swipeTotal" class="count-pill">0</span></div>
+        <input id="swipeSearch" class="input" type="search" placeholder="Search title or channel…">
+        <select id="swipeFilter" class="input select">
+          <option value="all">All videos</option>
+          <option value="3">🔥 Outliers 3x+</option>
+          <option value="5">🔥 Strong 5x+</option>
+          <option value="10">👑 Viral 10x+</option>
+          <option value="shorts">Shorts only</option>
+          <option value="long">Long-form only</option>
+        </select>
+        <span class="spacer"></span>
+        <button id="exportCsv" class="btn">⬇ Export CSV</button>
+        <button id="exportJson" class="btn">⬇ Export JSON</button>
+        <label class="btn file-btn">⬆ Import JSON<input id="importJson" type="file" accept="application/json,.json" hidden></label>
+      </div>
+      <div id="swipeGrid" class="grid"></div>
+      <div id="swipeEmpty" class="empty" hidden>
+        <div class="empty-icon">📡</div>
+        <h2>No saved videos yet</h2>
+        <p>Open <a href="https://www.youtube.com/" target="_blank" rel="noopener">YouTube</a> and press <b>🔖 Save</b> on any video card. Saved videos stay in this browser (chrome.storage.local) — no account, no server.</p>
+      </div>
+    </section>
+
+    <!-- Channel Snapshots -->
+    <section id="view-snapshots" class="view" hidden>
+      <div class="section-head">
+        <h2>📡 Competitor Channel Snapshots <span class="pro-tag">PRO</span></h2>
+        <p class="muted">On a channel page in YouTube, press <b>📸 Save channel snapshot</b> in the TubeRadar panel. On your next visit, newly viral videos get a <b>🆕 NEW OUTLIER</b> chip and the panel shows the diff.</p>
+      </div>
+      <div id="snapshotList"></div>
+      <div id="snapshotEmpty" class="empty" hidden>
+        <div class="empty-icon">📡</div>
+        <h2>No channel snapshots yet</h2>
+        <p>Open a competitor's <b>Videos</b> tab on YouTube and use the snapshot button in the TubeRadar panel.</p>
+      </div>
+    </section>
+
+    <!-- AI Deconstructor -->
+    <section id="view-analyze" class="view" hidden>
+      <div id="proGate" class="gate" hidden>
+        <div class="gate-icon">✨</div>
+        <h2>AI Viral Script &amp; Title Deconstructor is part of TubeRadar Pro</h2>
+        <p>Feed any outlier video (title, description, transcript) to your own OpenAI / Claude / Gemini key and get the <b>first-15-second hook pattern</b>, <b>5 click-worthy title formulas</b> and <b>3 ready-to-record scripts</b> (long-form + Shorts + variation). Your API key is stored locally and only sent to the provider you choose.</p>
+        <div class="gate-actions">
+          <a class="btn primary" href="https://lovelife465.gumroad.com/l/tuberadar-pro" target="_blank" rel="noopener">Get TubeRadar Pro — $29 one-time ↗</a>
+          <a class="btn" href="https://tuberadar.my99lover.workers.dev/#deconstructor" target="_blank" rel="noopener">Try the free web version (BYOK) ↗</a>
+          <button class="btn" id="gateEnterKey">I have a license key →</button>
+        </div>
+        <p class="muted small">One-time license · 30-day money-back guarantee · also includes channel snapshot diff</p>
+      </div>
+
+      <div id="analyzerForm" hidden>
+        <div class="section-head">
+          <h2>✨ AI Viral Script &amp; Title Deconstructor <span class="pro-tag">PRO</span></h2>
+          <p class="muted">Pick a saved video or paste a title + transcript. TubeRadar builds the prompt; the call goes straight from your browser to your AI provider (BYOK).</p>
+        </div>
+
+        <div class="analyzer-grid">
+          <div class="panel">
+            <label class="field"><span>Saved video</span>
+              <select id="videoSelect" class="input select"></select>
+            </label>
+            <label class="field"><span>Video title</span>
+              <input id="titleInput" class="input" type="text" placeholder="e.g. I Survived 100 Hours In The Desert">
+            </label>
+            <label class="field"><span>Description (optional)</span>
+              <textarea id="descInput" class="input textarea" rows="4" placeholder="Paste the video description…"></textarea>
+            </label>
+            <label class="field"><span>Transcript / script (optional but recommended)</span>
+              <textarea id="transcriptInput" class="input textarea" rows="7" placeholder="Paste the transcript or script here. Tip: open the video → ⋯ → Show transcript → copy &amp; paste."></textarea>
+            </label>
+            <div class="row3">
+              <label class="field"><span>Channel</span><input id="channelInput" class="input" type="text" placeholder="Source channel"></label>
+              <label class="field"><span>Views</span><input id="viewsInput" class="input" type="number" min="0" placeholder="1200000"></label>
+              <label class="field"><span>Outlier ×</span><input id="multInput" class="input" type="number" step="0.1" min="0" placeholder="4.2"></label>
+            </div>
+            <div class="row2">
+              <label class="field"><span>Upload age (days)</span><input id="ageInput" class="input" type="number" min="0" placeholder="6"></label>
+              <label class="field"><span>Format</span>
+                <select id="formatSelect" class="input select">
+                  <option value="longform">Long-form</option>
+                  <option value="shorts">Shorts</option>
+                </select>
+              </label>
+            </div>
+            <label class="field"><span>My channel / niche (optional — scripts get adapted to this)</span>
+              <textarea id="myChannelInput" class="input textarea" rows="2" placeholder="e.g. Korean personal-finance channel for 20-30s, 2 videos/week…"></textarea>
+            </label>
+            <label class="field"><span>Output language</span>
+              <select id="languageSelect" class="input select">
+                <option value="">Same as the video</option>
+                <option value="English">English</option>
+                <option value="Korean">한국어</option>
+                <option value="Spanish">Español</option>
+                <option value="Japanese">日本語</option>
+                <option value="German">Deutsch</option>
+                <option value="French">Français</option>
+              </select>
+            </label>
+
+            <div class="row2">
+              <label class="field"><span>AI provider</span>
+                <select id="providerSelect" class="input select">
+                  <option value="openai">OpenAI</option>
+                  <option value="anthropic">Anthropic Claude</option>
+                  <option value="gemini">Google Gemini</option>
+                </select>
+              </label>
+              <label class="field"><span>Model</span><input id="modelInput" class="input" type="text" value="gpt-4o-mini"></label>
+            </div>
+            <label class="field"><span>Your API key (saved on this device only)</span>
+              <input id="keyInput" class="input" type="password" autocomplete="off" placeholder="sk-… / AIza…">
+            </label>
+
+            <button id="analyzeBtn" class="btn primary big full" type="button">✨ Deconstruct this outlier (BYOK)</button>
+            <div id="analyzeError" class="error" hidden></div>
+          </div>
+
+          <div class="panel result-panel" id="analyzerResult">
+            <div class="result-empty">
+              <div class="emoji">🎬</div>
+              <p>Your <b>first-15-second hook pattern</b>, <b>5 title formulas</b> and <b>3 scripts</b> (long-form, Shorts, variation) will appear here.</p>
+              <p class="muted small">Pick a saved video on the left, paste a transcript, and press Deconstruct.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Settings & Pro -->
+    <section id="view-settings" class="view" hidden>
+      <div class="section-head">
+        <h2>⚙ Settings &amp; Pro</h2>
+        <p class="muted">Everything is stored in <code>chrome.storage.local</code> on this device.</p>
+      </div>
+      <div class="settings-grid">
+        <div class="panel">
+          <h3>🔑 TubeRadar Pro license</h3>
+          <p class="muted small">Buy TubeRadar Pro on Gumroad ($29 one-time). Paste the license key from your receipt to unlock the AI Deconstructor and channel snapshot diff.</p>
+          <label class="field"><span>License key</span><input id="licenseInput" class="input" type="text" placeholder="XXXXXXXX-XXXXXXXX-…"></label>
+          <div class="row">
+            <button id="activateBtn" class="btn primary">Activate license</button>
+            <a class="btn" href="https://lovelife465.gumroad.com/l/tuberadar-pro" target="_blank" rel="noopener">Get Pro — $29 ↗</a>
+          </div>
+          <div id="licenseStatus" class="status"></div>
+        </div>
+
+        <div class="panel">
+          <h3>🤖 BYOK AI provider</h3>
+          <p class="muted small">Your API key is stored locally and sent only to the provider you choose. No TubeRadar server ever sees it.</p>
+          <div class="row2">
+            <label class="field"><span>Provider</span>
+              <select id="settingsProvider" class="input select">
+                <option value="openai">OpenAI</option>
+                <option value="anthropic">Anthropic Claude</option>
+                <option value="gemini">Google Gemini</option>
+              </select>
+            </label>
+            <label class="field"><span>Model</span><input id="settingsModel" class="input" type="text"></label>
+          </div>
+          <label class="field"><span>API key for the selected provider</span><input id="settingsKey" class="input" type="password" autocomplete="off" placeholder="sk-… / AIza…"></label>
+          <label class="field"><span>My channel / niche default</span><textarea id="settingsMyChannel" class="input textarea" rows="2"></textarea></label>
+          <div class="row">
+            <button id="saveSettingsBtn" class="btn primary">Save settings</button>
+          </div>
+          <div id="settingsStatus" class="status"></div>
+        </div>
+
+        <div class="panel">
+          <h3>🗂 Local data</h3>
+          <p class="muted small">Your Swipe File, channel snapshots, settings and license cache live only in this browser profile.</p>
+          <div class="row">
+            <button id="clearDataBtn" class="btn danger">Clear all TubeRadar data</button>
+            <a class="btn" href="https://tuberadar.my99lover.workers.dev/privacy" target="_blank" rel="noopener">Privacy policy ↗</a>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div id="studioToast" class="toast" hidden></div>
+  <script src="lib/views.js"></script>
+  <script src="lib/prompt.js"></script>
+  <script src="lib/ai.js"></script>
+  <script src="lib/license.js"></script>
+  <script src="lib/csv.js"></script>
+  <script src="studio.js"></script>
+</body>
+</html>

@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>TubeRadar</title>
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <header class="top">
+    <img src="icons/icon48.png" alt="" width="28" height="28">
+    <div class="brand">
+      <div class="name">TubeRadar</div>
+      <div class="sub">YouTube Outlier Radar</div>
+    </div>
+    <span id="proBadge" class="badge">FREE</span>
+  </header>
+
+  <section class="stats">
+    <div class="stat">
+      <div class="num" id="savedCount">0</div>
+      <div class="lbl">Saved videos</div>
+    </div>
+    <div class="stat">
+      <div class="num" id="snapCount">0</div>
+      <div class="lbl">Channel snapshots</div>
+    </div>
+    <div class="stat">
+      <div class="num" id="outlierCount">0</div>
+      <div class="lbl">🔥/👑 outliers saved</div>
+    </div>
+  </section>
+
+  <button id="openStudio" class="btn primary">Open Studio — Swipe File &amp; AI Deconstructor →</button>
+  <button id="openYouTube" class="btn">Open YouTube ↗</button>
+
+  <ul class="feat">
+    <li><b>🔥 3x+ / 👑 10x+</b> Outlier badges vs the channel median on every video card</li>
+    <li><b>Filters</b> — All / 3x+ / 5x+ / 10x+, Shorts vs Long-form, score sort</li>
+    <li><b>Local Swipe File</b> + CSV / JSON export — no login, no server</li>
+    <li><b>Pro:</b> BYOK AI Viral Script &amp; Title Deconstructor + channel snapshot diff</li>
+  </ul>
+
+  <a id="webLink" class="foot" href="https://tuberadar.my99lover.workers.dev" target="_blank" rel="noopener">Free web version: tuberadar.my99lover.workers.dev ↗</a>
+
+  <script src="popup.js"></script>
+</body>
+</html>
