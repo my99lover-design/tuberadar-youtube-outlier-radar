@@ -1,0 +1,356 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>TubeRadar — YouTube Outlier Radar &amp; Free Viral Script Deconstructor</title>
+  <meta name="description" content="Spot YouTube outlier videos (3x / 5x / 10x+ vs the channel median) right on YouTube, filter Shorts vs long-form, save a local swipe file, and deconstruct viral hooks into 5 title formulas + 3 scripts with your own AI key. Free web radar, Pro $29 one-time.">
+  <meta name="keywords" content="youtube outlier, outlier videos, youtube viral script, 1of10 alternative, viewstats alternative, nexlev alternative, youtube title generator, youtube hook analyzer, tube radar">
+  <link rel="canonical" href="https://tuberadar.my99lover.workers.dev/">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://tuberadar.my99lover.workers.dev/">
+  <meta property="og:site_name" content="TubeRadar">
+  <meta property="og:title" content="TubeRadar — YouTube Outlier Radar &amp; Free Viral Script Deconstructor">
+  <meta property="og:description" content="Outlier badges (🔥 4.2x Avg, 👑 10x+ Viral) on YouTube video cards, Shorts/long-form filters, local swipe file + CSV/JSON, BYOK AI hook &amp; title deconstructor. One-time $29 instead of $42–$89/month.">
+  <meta property="og:image" content="https://tuberadar.my99lover.workers.dev/img/screenshot-1-outlier-badges.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="TubeRadar — YouTube Outlier Radar &amp; Free Viral Script Deconstructor">
+  <meta name="twitter:description" content="Find 3x / 5x / 10x+ outlier videos on YouTube, then deconstruct them into hooks, 5 title formulas and 3 scripts with your own AI key.">
+  <meta name="twitter:image" content="https://tuberadar.my99lover.workers.dev/img/screenshot-1-outlier-badges.png">
+  <link rel="icon" type="image/png" href="/img/icon32.png">
+  <link rel="apple-touch-icon" href="/img/icon128.png">
+  <link rel="stylesheet" href="/styles.css">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "SoftwareApplication",
+    "name": "TubeRadar — YouTube Outlier Radar & AI Viral Script Deconstructor",
+    "applicationCategory": "BusinessApplication",
+    "operatingSystem": "Chrome, Edge",
+    "description": "Local-first YouTube outlier radar extension + free web analyzer: Outlier badges vs the channel median, Shorts/long-form filters, local swipe file with CSV/JSON export and a BYOK AI viral script & title deconstructor.",
+    "offers": [
+      { "@type": "Offer", "price": "0", "priceCurrency": "USD", "name": "Free" },
+      { "@type": "Offer", "price": "29", "priceCurrency": "USD", "name": "TubeRadar Pro (one-time license)" }
+    ],
+    "url": "https://tuberadar.my99lover.workers.dev/",
+    "publisher": { "@type": "Organization", "name": "SebitLab" }
+  }
+  </script>
+</head>
+<body>
+<header class="nav">
+  <div class="nav-inner">
+    <a class="brand" href="#top">
+      <img src="/img/icon48.png" alt="TubeRadar" width="30" height="30">
+      <span class="brand-name">TubeRadar</span>
+      <span class="brand-sub">YouTube Outlier Radar</span>
+    </a>
+    <nav class="nav-links">
+      <a href="#radar">Free Radar</a>
+      <a href="#deconstructor">AI Deconstructor</a>
+      <a href="#compare">Compare</a>
+      <a href="#pricing">Pricing</a>
+      <a href="#install">Install</a>
+    </nav>
+    <a class="btn primary" href="https://lovelife465.gumroad.com/l/tuberadar-pro" target="_blank" rel="noopener">Get Pro — $29</a>
+  </div>
+</header>
+
+<main id="top">
+  <!-- Hero -->
+  <section class="hero">
+    <div class="hero-copy">
+      <div class="eyebrow">Local-first YouTube outlier toolkit · No login required</div>
+      <h1>Find your niche's <span class="grad">viral outlier videos</span> — before everyone copies them.</h1>
+      <p class="lead">TubeRadar is a browser extension for YouTube plus a free web radar &amp; BYOK AI deconstructor. Every video card gets an <b>Outlier multiplier vs the channel median</b> (🔥 4.2x Avg, 👑 10x+ Viral), <b>views-to-subscriber ratio</b> and upload age. Filter 3x+ / 5x+ / 10x+, Shorts vs long-form, save a <b>local swipe file</b>, and deconstruct any outlier into a <b>15-second hook, 5 title formulas and 3 scripts</b> with your own OpenAI, Claude or Gemini key.</p>
+      <div class="cta-row">
+        <a class="btn primary big" href="https://lovelife465.gumroad.com/l/tuberadar-pro" target="_blank" rel="noopener">Get TubeRadar Pro — $29 one-time ↗</a>
+        <a class="btn big" href="#radar">Try the free outlier radar ↓</a>
+      </div>
+      <div class="trust">✓ No login &nbsp; ✓ Local-first swipe file &nbsp; ✓ Free core features &nbsp; ✓ 30-day money-back guarantee</div>
+    </div>
+    <div class="hero-visual">
+      <img src="/img/screenshot-1-outlier-badges.png" alt="TubeRadar inside YouTube — Outlier badges on every video card with a filter panel" width="1280" height="800">
+    </div>
+  </section>
+
+  <!-- Free web outlier radar -->
+  <section id="radar" class="section">
+    <div class="section-head">
+      <span class="kicker">Free web tool · no account</span>
+      <h2>YouTube Outlier Radar — paste a channel or video URL</h2>
+      <p class="lead">Our Cloudflare Worker reads the channel's public Videos page and RSS feed and computes each recent video's <b>Outlier multiplier vs the channel's median views</b> — free, no login, nothing installed. For video cards directly on youtube.com, use the extension.</p>
+    </div>
+
+    <div class="analyzer">
+      <div class="card form-card">
+        <label class="field-label" for="radarInput">Channel URL or video URL</label>
+        <input id="radarInput" class="input" type="url" placeholder="https://www.youtube.com/@MrBeast  or  https://www.youtube.com/watch?v=…">
+        <div class="row-wrap">
+          <button id="scanChannelBtn" class="btn primary" type="button">📡 Scan channel outliers</button>
+          <button id="videoMetaBtn" class="btn" type="button">🎬 Get video meta &amp; captions</button>
+          <button id="sampleBtn" class="link-btn" type="button">Use sample: @MrBeast</button>
+        </div>
+        <div id="radarStatus" class="status" hidden></div>
+        <p class="muted-small">Works with <code>@handle</code>, <code>youtube.com/channel/UC…</code>, <code>watch?v=…</code>, <code>/shorts/…</code> and <code>youtu.be/…</code>. We only read public YouTube pages — no YouTube login or API key needed.</p>
+        <div class="tip-box">
+          <b>Why this beats a $42–$89/mo dashboard:</b> the same median-based outlier math runs right where you already browse, and the extension adds badges, filters, swipe file and snapshots on top — for a one-time $29.
+        </div>
+      </div>
+
+      <div class="card result-card" id="radarResult">
+        <div class="result-empty">
+          <div class="emoji">📡</div>
+          <p>Paste a channel URL and press <b>Scan channel outliers</b> to see its recent videos ranked by <b>Outlier score</b> (🔥 3x+ / 5x+ / 👑 10x+), or a video URL to get its metadata, captions and outlier multiplier.</p>
+          <p class="muted-small">Then send any outlier to the AI Deconstructor below with one click.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- AI Deconstructor -->
+  <section id="deconstructor" class="section alt">
+    <div class="section-head">
+      <span class="kicker">Free web tool · BYOK</span>
+      <h2>AI Viral Script &amp; Title Deconstructor</h2>
+      <p class="lead">No account, no license, no TubeRadar AI server. Paste an outlier video's title, description and transcript, and use your own <b>OpenAI / Claude / Gemini</b> API key. The request goes straight from your browser to the provider you pick. You get: <b>① first-15-second hook pattern ② 5 click-worthy title formulas ③ 3 scripts (long-form + Shorts + variation)</b>.</p>
+    </div>
+
+    <div class="analyzer">
+      <div class="card form-card">
+        <div class="row-between">
+          <label class="field-label" for="aiTitle">Video title</label>
+          <button class="link-btn" id="aiSampleBtn" type="button">Load sample outlier</button>
+        </div>
+        <input id="aiTitle" class="input" type="text" placeholder="e.g. I Tested 7 Viral Hooks (One Got 10x Views)">
+        <div id="aiContextLine" class="context-line" hidden></div>
+
+        <label class="field-label" for="aiDesc">Description (optional)</label>
+        <textarea id="aiDesc" class="input textarea" rows="3" placeholder="Paste the video description…"></textarea>
+
+        <label class="field-label" for="aiTranscript">Transcript / script <span class="muted-small">(recommended — video → ⋯ → Show transcript → copy)</span></label>
+        <textarea id="aiTranscript" class="input textarea" rows="7" placeholder="Paste the transcript or script here…&#10;&#10;Tip: when you use 'Get video meta &amp; captions' above, the transcript is filled in automatically if YouTube exposes it."></textarea>
+
+        <label class="field-label" for="aiMyChannel">Your channel / niche (optional — scripts get adapted to this)</label>
+        <textarea id="aiMyChannel" class="input textarea" rows="2" placeholder="e.g. Korean personal-finance channel for 20-30s, 2 videos/week…"></textarea>
+
+        <div class="grid-2">
+          <div>
+            <label class="field-label" for="aiProvider">AI provider</label>
+            <select id="aiProvider" class="input">
+              <option value="openai">OpenAI</option>
+              <option value="anthropic">Anthropic Claude</option>
+              <option value="gemini">Google Gemini</option>
+            </select>
+          </div>
+          <div>
+            <label class="field-label" for="aiModel">Model</label>
+            <input id="aiModel" class="input" type="text" value="gpt-4o-mini">
+          </div>
+        </div>
+        <label class="field-label" for="aiKey">Your API key <span id="aiKeyHint" class="muted-small"></span></label>
+        <input id="aiKey" class="input" type="password" autocomplete="off" placeholder="sk-… / AIza…">
+        <div class="row-between small-row">
+          <label class="check"><input id="aiRemember" type="checkbox" checked> Remember key in this browser only (localStorage)</label>
+          <button class="link-btn" id="aiForgetBtn" type="button">Forget saved keys</button>
+        </div>
+        <label class="field-label" for="aiLanguage">Output language</label>
+        <select id="aiLanguage" class="input">
+          <option value="">Same as the video</option>
+          <option value="English">English</option>
+          <option value="Korean">한국어</option>
+          <option value="Spanish">Español</option>
+          <option value="Japanese">日本語</option>
+          <option value="German">Deutsch</option>
+          <option value="French">Français</option>
+        </select>
+
+        <button id="aiAnalyzeBtn" class="btn primary big full" type="button">✨ Deconstruct — free (BYOK)</button>
+        <div id="aiError" class="error" hidden></div>
+        <p class="muted-small">Your key is read only by this page and sent only to the provider's API. Nothing is logged or stored on our side.</p>
+      </div>
+
+      <div class="card result-card" id="aiResult">
+        <div class="result-empty">
+          <div class="emoji">🎬</div>
+          <p>Your <b>first-15-second hook pattern</b>, <b>5 title formulas</b> and <b>3 scripts</b> (long-form, Shorts, variation) will appear here.</p>
+          <p class="muted-small">Load the sample outlier on the left to see how it works.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Features -->
+  <section id="features" class="section">
+    <div class="section-head">
+      <span class="kicker">What the extension does</span>
+      <h2>Everything TubeRadar does on YouTube</h2>
+    </div>
+    <div class="features">
+      <article class="feature">
+        <div class="f-icon">📡</div>
+        <h3>Outlier badges on every card</h3>
+        <p>TubeRadar reads the channel's recent videos, computes the <b>median</b> view count and stamps each card with <b>👑 10x+ Viral</b> or <b>🔥 4.2x Avg</b> — plus views, <b>views ÷ subscribers</b> ratio and upload age.</p>
+      </article>
+      <article class="feature">
+        <div class="f-icon">🎛️</div>
+        <h3>Filter panel: 3x / 5x / 10x</h3>
+        <p>A floating panel filters the page to <b>3x+, 5x+, 10x+</b> outliers, <b>Shorts vs long-form</b>, and sorts by <b>recency-weighted Outlier score</b>, views or newest. Works on channel Videos tabs, search, home and the Shorts feed.</p>
+      </article>
+      <article class="feature">
+        <div class="f-icon">🔖</div>
+        <h3>Local Swipe File + CSV / JSON</h3>
+        <p>Save viral videos and channels to <code>chrome.storage.local</code> and export the whole swipe file as <b>CSV or JSON</b> in one click. No account, no login wall, nothing disappears when a vendor shuts down.</p>
+      </article>
+      <article class="feature">
+        <div class="f-icon">✨</div>
+        <h3>BYOK AI Viral Script &amp; Title Deconstructor <span class="tag">PRO</span></h3>
+        <p>Bring your own OpenAI, Claude or Gemini key (stored on your device). Deconstruct any outlier into the <b>15-second hook pattern</b>, <b>5 click-worthy title formulas</b> and <b>3 scripts</b> (long-form, Shorts, variation) adapted to your channel.</p>
+      </article>
+      <article class="feature">
+        <div class="f-icon">📸</div>
+        <h3>Competitor channel snapshot diff <span class="tag">PRO</span></h3>
+        <p>Save a snapshot of a competitor channel. On your next visit, videos that became new outliers get a <b>🆕 NEW OUTLIER</b> chip, with a count of new videos and outliers since your last snapshot.</p>
+      </article>
+      <article class="feature">
+        <div class="f-icon">🔒</div>
+        <h3>No login · no server</h3>
+        <p>The extension reads YouTube in your own browser. There is no TubeRadar account, no server upload, no tracking. The only network calls are the ones your own AI key makes.</p>
+      </article>
+    </div>
+  </section>
+
+  <!-- Compare -->
+  <section id="compare" class="section alt">
+    <div class="section-head">
+      <span class="kicker">Compare</span>
+      <h2>TubeRadar vs $42–$89/month YouTube research tools</h2>
+      <p class="lead">Practical outlier research doesn't need a monthly subscription. Here's how TubeRadar stacks up against 1of10, ViewStats Pro and NexLev.</p>
+    </div>
+    <div class="compare-wrap">
+      <table class="compare">
+        <thead>
+          <tr><th>Feature</th><th>TubeRadar Free</th><th class="hl">TubeRadar Pro · $29 once</th><th>1of10</th><th>ViewStats Pro</th><th>NexLev</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>Outlier badge right on youtube.com video cards</td><td>✓</td><td class="hl">✓</td><td>External dashboard</td><td>External dashboard</td><td>External dashboard</td></tr>
+          <tr><td>Channel outlier scan (free web tool)</td><td>✓</td><td class="hl">✓</td><td>✓</td><td>✓</td><td>✓</td></tr>
+          <tr><td>3x / 5x / 10x filters · Shorts vs long-form · score sort</td><td>✓</td><td class="hl">✓</td><td>Dashboard</td><td>Dashboard</td><td>Dashboard</td></tr>
+          <tr><td>Local swipe file + CSV / JSON export</td><td>✓</td><td class="hl">✓</td><td>—</td><td>—</td><td>—</td></tr>
+          <tr><td>AI hook + 5 title formulas + 3 scripts</td><td>Free on this page (BYOK)</td><td class="hl">✓ inside the extension</td><td>—</td><td>—</td><td>—</td></tr>
+          <tr><td>Competitor channel snapshot diff (🆕 NEW OUTLIER)</td><td>—</td><td class="hl">✓</td><td>—</td><td>—</td><td>—</td></tr>
+          <tr><td>Login required</td><td>No</td><td class="hl">No</td><td>Yes</td><td>Yes</td><td>Yes</td></tr>
+          <tr class="price-row"><td>Price</td><td>$0</td><td class="hl">$29 one-time</td><td>$89 / month</td><td>$49.99 / month</td><td>$42 / month</td></tr>
+        </tbody>
+      </table>
+      <p class="muted-small">Competitor pricing is taken from their public pricing pages as of December 2026 and may change. Features shown are the ones TubeRadar adds or replaces; check each vendor's site for their full current feature set.</p>
+    </div>
+  </section>
+
+  <!-- Pricing -->
+  <section id="pricing" class="section">
+    <div class="section-head">
+      <span class="kicker">Simple pricing</span>
+      <h2>Free core. Pro once, not monthly.</h2>
+    </div>
+    <div class="pricing">
+      <div class="price-card">
+        <div class="price-name">TubeRadar Free</div>
+        <div class="price-amount">$0</div>
+        <ul>
+          <li>Outlier badges (👑 10x+ Viral / 🔥 4.2x Avg) on YouTube video cards</li>
+          <li>Views ÷ subscribers ratio and upload age on every card</li>
+          <li>Float panel: 3x+ / 5x+ / 10x+ · Shorts vs long-form · score sort</li>
+          <li>Local Swipe File with CSV / JSON export &amp; import</li>
+          <li>Free web outlier radar &amp; BYOK AI deconstructor on this page</li>
+          <li>No login, no server, 100% local-first</li>
+        </ul>
+        <a class="btn full" href="#install">Install free extension ↓</a>
+      </div>
+      <div class="price-card pro">
+        <div class="badge-top">ONE-TIME · BEST VALUE</div>
+        <div class="price-name">TubeRadar Pro</div>
+        <div class="price-amount">$29 <span>one-time</span></div>
+        <ul>
+          <li><b>Everything in Free</b></li>
+          <li><b>BYOK AI Viral Script &amp; Title Deconstructor</b> inside the extension — 15s hook pattern, 5 title formulas, 3 scripts (long-form + Shorts + variation)</li>
+          <li><b>Competitor channel snapshot diff</b> — 🆕 NEW OUTLIER highlights on every revisit</li>
+          <li>Lifetime license, no subscription</li>
+          <li><b>30-day money-back guarantee</b></li>
+        </ul>
+        <a class="btn primary full" href="https://lovelife465.gumroad.com/l/tuberadar-pro" target="_blank" rel="noopener">Get TubeRadar Pro — $29 ↗</a>
+        <p class="muted-small">Secure checkout on Gumroad · license key unlocks Pro in the extension</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Install -->
+  <section id="install" class="section alt">
+    <div class="section-head">
+      <span class="kicker">Install</span>
+      <h2>Install TubeRadar in 30 seconds</h2>
+    </div>
+    <div class="install-grid">
+      <article class="card install-card">
+        <h3>1 · Edge Add-ons</h3>
+        <p>Edge Add-ons store submission is being prepared. Until the listing is live, install in Developer mode with the steps next to this card — it takes 30 seconds and works in both Edge and Chrome.</p>
+        <span class="pill-status">Preparation · use Developer mode for now</span>
+      </article>
+      <article class="card install-card">
+        <h3>2 · Chrome / Edge (Developer mode)</h3>
+        <ol>
+          <li>Download <code>tuberadar-extension-1.0.0.zip</code> (attached to your Gumroad purchase or provided with the release) and unzip it.</li>
+          <li>Open <code>chrome://extensions</code> or <code>edge://extensions</code> and turn on <b>Developer mode</b>.</li>
+          <li>Click <b>Load unpacked</b> and pick the unzipped <code>tuberadar-extension</code> folder.</li>
+          <li>Open any YouTube channel's <b>Videos</b> tab, search results, home feed or Shorts — Outlier badges and the TubeRadar panel appear.</li>
+        </ol>
+      </article>
+      <article class="card install-card">
+        <h3>3 · Unlock Pro</h3>
+        <p>After buying on Gumroad you receive a license key by email. Open the TubeRadar popup → <b>Studio</b> → <b>Settings &amp; Pro</b>, paste the key and press <b>Activate license</b>.</p>
+        <p class="muted-small">Then add your own AI key in Settings (or directly in the AI Deconstructor tab) to use the BYOK analyzer inside the extension.</p>
+      </article>
+    </div>
+  </section>
+
+  <!-- FAQ -->
+  <section class="section">
+    <div class="section-head">
+      <span class="kicker">FAQ</span>
+      <h2>Questions</h2>
+    </div>
+    <div class="faq">
+      <details><summary>How is the Outlier multiplier calculated?</summary><p>TubeRadar reads the channel's recent videos, takes the <b>median</b> view count as the baseline, and divides each video's views by it. A 4.2x video got 4.2 times the channel's typical views. The <b>Outlier score</b> multiplies that by a recency boost (1 + 0.5·e<sup>−ageDays/14</sup>) so brand-new outliers rank higher. Needs at least 3 videos with public views; otherwise no multiplier is shown.</p></details>
+      <details><summary>Do I need a YouTube login or API key?</summary><p>No. The extension reads the page in your browser and the free web radar reads public YouTube pages and RSS. No YouTube account, no Google API key, no TubeRadar account.</p></details>
+      <details><summary>Is my AI API key safe?</summary><p>Yes. On this page your key stays in your browser (localStorage if you leave "Remember" checked) and is sent only to the provider you choose. In the extension it is stored in <code>chrome.storage.local</code>. There is no TubeRadar account or AI server that receives it.</p></details>
+      <details><summary>What does "BYOK" mean?</summary><p>Bring Your Own Key. You use your own OpenAI / Anthropic / Google AI account, so you pay the provider directly (usually fractions of a cent per analysis) instead of a monthly subscription.</p></details>
+      <details><summary>How do I get a transcript?</summary><p>On YouTube open the video → <b>⋯ (More)</b> → <b>Show transcript</b> → select and copy. On this page, "Get video meta &amp; captions" also tries to fill the transcript automatically; when YouTube token-locks captions, paste it manually and the AI Deconstructor still works.</p></details>
+      <details><summary>Why did a channel scan return no videos?</summary><p>YouTube's public pages can briefly rate-limit or change layout. Wait a few seconds and try again, or open the channel's Videos tab in the extension, which reads the page directly in your browser.</p></details>
+      <details><summary>Refunds?</summary><p>TubeRadar Pro comes with a 30-day money-back guarantee through Gumroad.</p></details>
+    </div>
+  </section>
+</main>
+
+<footer class="footer">
+  <div class="footer-inner">
+    <div>
+      <img src="/img/icon48.png" alt="" width="26" height="26">
+      <b>TubeRadar</b> · by SebitLab
+    </div>
+    <div class="footer-links">
+      <a href="#radar">Free Radar</a>
+      <a href="#deconstructor">AI Deconstructor</a>
+      <a href="https://lovelife465.gumroad.com/l/tuberadar-pro" target="_blank" rel="noopener">Gumroad</a>
+      <a href="/privacy">Privacy</a>
+    </div>
+    <div class="muted-small">No cookies · No analytics · No account. © 2026 SebitLab</div>
+  </div>
+</footer>
+
+<script src="/lib/views.js"></script>
+<script src="/lib/prompt.js"></script>
+<script src="/lib/ai.js"></script>
+<script src="/lib/csv.js"></script>
+<script src="/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Privacy — TubeRadar</title>
+  <meta name="description" content="TubeRadar privacy policy: no accounts, no tracking, local-first. Your AI API key stays in your browser and is sent only to the AI provider you choose.">
+  <link rel="canonical" href="https://tuberadar.my99lover.workers.dev/privacy">
+  <link rel="icon" type="image/png" href="/img/icon32.png">
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+<header class="nav">
+  <div class="nav-inner">
+    <a class="brand" href="/"><img src="/img/icon48.png" alt="" width="30" height="30"><span class="brand-name">TubeRadar</span></a>
+    <a class="btn" style="margin-left:auto" href="/">← Back to TubeRadar</a>
+  </div>
+</header>
+<main style="max-width:820px;padding-top:40px;padding-bottom:60px;margin:0 auto" class="section">
+  <h1 style="font-size:34px;margin-bottom:8px">Privacy Policy</h1>
+  <p class="muted-small">Last updated: 2026-12-20 · TubeRadar by SebitLab</p>
+
+  <h2 style="font-size:22px;margin-top:30px">Short version</h2>
+  <p>TubeRadar has <b>no accounts, no analytics, no cookies and no TubeRadar server that stores your data</b>. The browser extension keeps everything in your browser's local storage. The free web tools read public YouTube pages through our Cloudflare Worker and do not store them. Your AI request goes directly from your browser to the AI provider whose API key you entered.</p>
+
+  <h2 style="font-size:22px;margin-top:30px">1. The browser extension</h2>
+  <ul>
+    <li><b>Data it reads:</b> only the YouTube pages you open with the extension (<code>https://www.youtube.com/*</code>) — video cards' public titles, view counts, upload ages, channel names and links, plus a channel's public Videos page / RSS feed when it needs a baseline for search, home or Shorts results — so it can show Outlier badges, the filter panel, the Swipe File and channel snapshot diffs.</li>
+    <li><b>Where it is stored:</b> your saved Swipe File, channel snapshots, baseline cache, settings and (if you enter one) your AI API key and Gumroad license cache live in <code>chrome.storage.local</code> inside your own browser profile. Nothing is uploaded to us.</li>
+    <li><b>AI Deconstructor (Pro):</b> when you run an analysis, the video title/description/transcript you selected and your prompt are sent from your browser directly to the AI provider you chose (OpenAI, Anthropic or Google) using your own API key. Their handling of that request is covered by their policies.</li>
+    <li><b>License check:</b> a license key you enter is sent to Gumroad's license verification API (<code>api.gumroad.com</code>) to confirm your purchase.</li>
+    <li><b>Permissions:</b> <code>storage</code> (save your local swipe file/settings) and host access to youtube.com (read public channel pages for baselines), the three AI API endpoints and Gumroad's license API. No permission is used for anything else.</li>
+  </ul>
+
+  <h2 style="font-size:22px;margin-top:30px">2. This website (free web radar &amp; AI deconstructor)</h2>
+  <ul>
+    <li>No cookies, no analytics scripts, no login.</li>
+    <li>Your AI API key is kept in this browser's <code>localStorage</code> only if you leave the "Remember key" box checked; otherwise it is discarded when you close the page. It is sent only to the provider you picked.</li>
+    <li>"Scan channel outliers" and "Get video meta &amp; captions" send the channel or video URL you typed to our Cloudflare Worker (<code>/api/analyze-channel</code>, <code>/api/video-meta</code>). The Worker fetches the public YouTube page/RSS feed for that URL (YouTube domains only) and returns the parsed video metadata. The Worker does not log or store your requests or the results.</li>
+    <li>Like any website, Cloudflare may process basic request metadata (IP address, user agent) to deliver the page and protect against abuse.</li>
+  </ul>
+
+  <h2 style="font-size:22px;margin-top:30px">3. Purchases</h2>
+  <p>TubeRadar Pro is sold through Gumroad. Payment details are handled by Gumroad under its own privacy policy; we receive only the email address attached to your purchase for license verification.</p>
+
+  <h2 style="font-size:22px;margin-top:30px">4. Removing your data</h2>
+  <p>Delete saved data with <b>Studio → Settings &amp; Pro → Clear all data</b>, or remove the extension to erase all of its local storage. On the web page, press <b>Forget saved keys</b> or clear site data in your browser.</p>
+
+  <h2 style="font-size:22px;margin-top:30px">5. Contact</h2>
+  <p>Questions or data requests: email <a href="mailto:my99lover@gmail.com">my99lover@gmail.com</a>.</p>
+</main>
+<footer class="footer"><div class="footer-inner"><div><img src="/img/icon48.png" alt="" width="26" height="26"><b>TubeRadar</b> · by SebitLab</div><div class="muted-small" style="margin-left:auto">© 2026 SebitLab</div></div></footer>
+</body>
+</html>
