@@ -4,7 +4,7 @@
     "description": "Extension name shown in the browser, stores and the toolbar."
   },
   "extDescription": {
-    "message": "Spot YouTube outlier videos (3x/5x/10x+ vs channel average), filter Shorts vs long-form, save a local swipe file, and deconstruct viral hooks with your own AI key.",
+    "message": "Spot YouTube outliers (3x/5x/10x+ vs channel median), Shorts filter, local swipe file, deconstruct scripts with your own AI key.",
     "description": "Short description (max 132 characters)."
   },
   "actionTitle": {
