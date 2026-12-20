@@ -39,6 +39,7 @@
           <option value="long">Long-form only</option>
         </select>
         <span class="spacer"></span>
+        <button id="cloudSaveAllBtn" class="btn" type="button" title="Save every video in this Swipe File to your Creative Archive Cloud board">☁️ Save to Cloud Archive</button>
         <button id="exportCsv" class="btn">⬇ Export CSV</button>
         <button id="exportJson" class="btn">⬇ Export JSON</button>
         <label class="btn file-btn">⬆ Import JSON<input id="importJson" type="file" accept="application/json,.json" hidden></label>
@@ -197,6 +198,25 @@
         </div>
 
         <div class="panel">
+          <h3>☁️ Creative Archive Cloud</h3>
+          <p class="muted small">Save Swipe File videos into your unified <a href="https://creative-archive.my99lover.workers.dev/#board" target="_blank" rel="noopener">Creative Archive</a> board and share a read-only link. Free board: 1 board · up to 10 items. Cloud ($19/mo): unlimited.</p>
+          <label class="field"><span>Board token</span><input id="cloudTokenInput" class="input" type="text" autocomplete="off" placeholder="Paste the board token from Creative Archive → My board"></label>
+          <label class="field"><span>Cloud license key (optional — unlocks unlimited items)</span><input id="cloudLicenseInput" class="input" type="text" autocomplete="off" placeholder="Gumroad license key from Creative Archive Cloud"></label>
+          <div class="row">
+            <button id="cloudSaveSettingsBtn" class="btn primary" type="button">Save Cloud settings</button>
+            <button id="cloudTestBtn" class="btn" type="button">Test connection</button>
+          </div>
+          <div id="cloudSettingsStatus" class="status"></div>
+          <label class="field"><span>New board name</span><input id="cloudBoardNameInput" class="input" type="text" placeholder="e.g. TubeRadar Outliers — AI Tools"></label>
+          <div class="row">
+            <button id="cloudCreateBoardBtn" class="btn" type="button">＋ Create free board</button>
+            <button id="cloudDisconnectBtn" class="btn danger" type="button">Disconnect</button>
+          </div>
+          <div id="cloudShareRow" class="muted small" hidden></div>
+          <p class="muted small">Cloud saves go to <code>creative-archive.my99lover.workers.dev</code> only when you press the ☁️ button. Your local Swipe File stays local.</p>
+        </div>
+
+        <div class="panel">
           <h3>🗂 Local data</h3>
           <p class="muted small">Your Swipe File, channel snapshots, settings and license cache live only in this browser profile.</p>
           <div class="row">
@@ -214,6 +234,7 @@
   <script src="lib/ai.js"></script>
   <script src="lib/license.js"></script>
   <script src="lib/csv.js"></script>
+  <script src="lib/cloud.js"></script>
   <script src="studio.js"></script>
 </body>
 </html>

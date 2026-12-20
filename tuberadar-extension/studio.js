@@ -8,6 +8,7 @@
   var ai = TubeRadar.ai;
   var licenseLib = TubeRadar.license;
   var csvLib = TubeRadar.csv;
+  var cloud = TubeRadar.cloud;
 
   var KEYS = {
     swipe: 'tuberadar.swipe',
@@ -24,8 +25,10 @@
     model: 'gpt-4o-mini',
     keys: { openai: '', anthropic: '', gemini: '' },
     myChannel: '',
-    language: ''
+    language: '',
+    cloud: { baseUrl: cloud.BASE_URL, boardToken: '', licenseKey: '', boardSlug: '', clientId: '' }
   };
+  var cloudStatus = { text: '', kind: '' };
 
   var state = {
     swipe: [],
@@ -88,6 +91,15 @@
       }
       if (raw.myChannel) s.myChannel = String(raw.myChannel);
       if (raw.language) s.language = String(raw.language);
+      if (raw.cloud && typeof raw.cloud === 'object') {
+        s.cloud = cloud.normalizeConfig({
+          baseUrl: raw.cloud.baseUrl || cloud.BASE_URL,
+          boardToken: raw.cloud.boardToken || '',
+          licenseKey: raw.cloud.licenseKey || '',
+          boardSlug: raw.cloud.boardSlug || '',
+          clientId: raw.cloud.clientId || ''
+        });
+      }
     }
     return s;
   }
@@ -228,6 +240,7 @@
       html += '<button class="btn primary" data-action="analyze" data-id="' + esc(v.videoId) + '" type="button">✨ Deconstruct</button>';
       html += '<button class="btn" data-action="copy" data-id="' + esc(v.videoId) + '" type="button">📋 Copy title</button>';
       html += '<a class="btn" href="' + esc(url) + '" target="_blank" rel="noopener">▶ Open</a>';
+      html += '<button class="btn" data-action="cloud" data-id="' + esc(v.videoId) + '" type="button">☁️ Cloud</button>';
       html += '<button class="btn danger" data-action="remove" data-id="' + esc(v.videoId) + '" type="button">Remove</button>';
       html += '</div></div></article>';
     }
@@ -469,6 +482,145 @@
     });
   }
 
+  // ---------------------------------------------- Creative Archive Cloud ---
+  function paintCloudStatus(text, kind) {
+    var el = $('cloudSettingsStatus');
+    if (!el) return;
+    el.textContent = text || '';
+    el.className = 'status' + (kind === 'ok' ? ' ok' : kind === 'err' ? ' err' : '');
+    el.style.color = kind === 'warn' ? '#fcd34d' : '';
+  }
+  function setCloudStatus(text, kind) {
+    cloudStatus = { text: text || '', kind: kind || '' };
+    paintCloudStatus(cloudStatus.text, cloudStatus.kind);
+  }
+  function renderCloudSettings() {
+    var cfg = cloud.normalizeConfig(state.settings.cloud);
+    if ($('cloudTokenInput')) $('cloudTokenInput').value = cfg.boardToken;
+    if ($('cloudLicenseInput')) $('cloudLicenseInput').value = cfg.licenseKey;
+    var shareRow = $('cloudShareRow');
+    if (shareRow) {
+      if (cfg.boardSlug) {
+        shareRow.hidden = false;
+        shareRow.innerHTML = 'Share link: <a href="https://creative-archive.my99lover.workers.dev/board/' + esc(cfg.boardSlug) + '" target="_blank" rel="noopener">/board/' + esc(cfg.boardSlug) + '</a>';
+      } else {
+        shareRow.hidden = true;
+        shareRow.textContent = '';
+      }
+    }
+    if (cloudStatus.text) paintCloudStatus(cloudStatus.text, cloudStatus.kind);
+    else if (cfg.boardToken) paintCloudStatus('✓ Cloud Archive connected' + (cfg.boardSlug ? ' · board /' + cfg.boardSlug : ''), 'ok');
+    else paintCloudStatus('Not connected — paste a board token or create a free board.', '');
+  }
+  function saveCloudSettingsFromInputs() {
+    var token = ($('cloudTokenInput').value || '').trim();
+    var licenseKey = ($('cloudLicenseInput').value || '').trim();
+    return saveSettings(function (s) {
+      s.cloud = cloud.normalizeConfig({
+        baseUrl: cloud.BASE_URL,
+        boardToken: token,
+        licenseKey: licenseKey,
+        boardSlug: (s.cloud && s.cloud.boardSlug) || '',
+        clientId: (s.cloud && s.cloud.clientId) || cloud.makeClientId()
+      });
+    }).then(function () {
+      if (token) setCloudStatus('✓ Cloud settings saved — token connected.', 'ok');
+      else setCloudStatus('Token cleared — Cloud save is off.', '');
+      renderCloudSettings();
+      toast(token ? 'Cloud Archive connected' : 'Cloud settings saved');
+    });
+  }
+  function createCloudBoard() {
+    var name = ($('cloudBoardNameInput').value || '').trim() || 'TubeRadar Cloud Board';
+    var btn = $('cloudCreateBoardBtn');
+    btn.disabled = true; btn.textContent = 'Creating…';
+    var cfg = cloud.normalizeConfig(state.settings.cloud);
+    var clientId = cfg.clientId || cloud.makeClientId();
+    send({ type: 'CLOUD_CREATE_BOARD', config: cfg, name: name, clientId: clientId }).then(function (res) {
+      btn.disabled = false; btn.textContent = '＋ Create free board';
+      if (res && res.ok && res.board && res.token) {
+        saveSettings(function (s) {
+          s.cloud = cloud.normalizeConfig({ baseUrl: cloud.BASE_URL, boardToken: res.token, licenseKey: cfg.licenseKey, boardSlug: res.board.slug, clientId: clientId });
+        }).then(function () {
+          $('cloudBoardNameInput').value = '';
+          setCloudStatus('✓ Free board created — share link /board/' + res.board.slug + ' · token saved.', 'ok');
+          renderCloudSettings();
+          toast('Creative Archive board connected ✓');
+        });
+      } else if (res && res.code === 'FREE_BOARD_LIMIT') {
+        setCloudStatus('✗ ' + (res.error || 'Your free board is already in use.'), 'err');
+        toast('Free board already used — open Creative Archive to upgrade');
+      } else {
+        setCloudStatus('✗ ' + ((res && res.error) || 'Could not create board'), 'err');
+      }
+    });
+  }
+  function testCloudConnection() {
+    var cfg = cloud.normalizeConfig(state.settings.cloud);
+    if (!cfg.boardToken) { setCloudStatus('Paste a board token first.', 'err'); return; }
+    if (!cfg.boardSlug) { setCloudStatus('Token saved. Press “☁️ Save to Cloud Archive” on a video to verify it (share link appears after the first save).', ''); return; }
+    send({ type: 'CLOUD_BOARD_STATUS', config: cfg }).then(function (res) {
+      if (res && res.ok && res.board) {
+        var b = res.board;
+        setCloudStatus('✓ Connected · ' + b.name + ' · ' + b.itemCount + (b.isCloud ? ' items (Cloud unlimited)' : '/' + b.limit + ' items (free)'), 'ok');
+      } else setCloudStatus('✗ ' + ((res && res.error) || 'Board not found'), 'err');
+    });
+  }
+  function disconnectCloud() {
+    saveSettings(function (s) {
+      s.cloud = cloud.normalizeConfig({ baseUrl: cloud.BASE_URL, boardToken: '', licenseKey: (s.cloud && s.cloud.licenseKey) || '', boardSlug: '', clientId: (s.cloud && s.cloud.clientId) || cloud.makeClientId() });
+    }).then(function () {
+      setCloudStatus('Disconnected from Cloud Archive (token removed from this device).', '');
+      renderCloudSettings();
+      toast('Cloud Archive disconnected');
+    });
+  }
+  function cloudSaveItems(videos) {
+    var cfg = cloud.normalizeConfig(state.settings.cloud);
+    if (!cfg.boardToken) {
+      toast('Set your Creative Archive board token in Settings first');
+      if (state.activeTab !== 'settings') { location.hash = '#settings'; }
+      setTimeout(function () { if ($('cloudTokenInput')) $('cloudTokenInput').focus(); }, 60);
+      return Promise.resolve({ ok: false, error: 'Board token not set' });
+    }
+    var items = cloud.mapVideosToItems(videos);
+    if (!items.length) { toast('No videos to save to Cloud Archive'); return Promise.resolve({ ok: false, error: 'No videos' }); }
+    var chunks = cloud.chunkItems(items, cloud.MAX_BATCH);
+    var totalSaved = 0, last = null, limitReached = false, errors = [], lastBoard = null;
+    return chunks.reduce(function (p, chunk) {
+      return p.then(function () {
+        return send({ type: 'CLOUD_SAVE_ITEMS', config: cfg, items: chunk }).then(function (res) {
+          last = res;
+          if (res && res.board) lastBoard = res.board;
+          if (res && res.ok) {
+            totalSaved += res.savedCount || 0;
+            if (res.limitReached) limitReached = true;
+          } else {
+            errors.push((res && res.error) || 'Cloud save failed');
+            if (res && res.code === 'FREE_ITEM_LIMIT') limitReached = true;
+          }
+        });
+      });
+    }, Promise.resolve()).then(function () {
+      if (lastBoard && lastBoard.slug && lastBoard.slug !== ((state.settings.cloud || {}).boardSlug || '')) {
+        saveSettings(function (s) { s.cloud = cloud.normalizeConfig(Object.assign({}, s.cloud || {}, { boardSlug: lastBoard.slug })); });
+      }
+      if (totalSaved > 0) {
+        toast('☁️ Saved ' + totalSaved + ' to Creative Archive' + (last && last.shareUrl ? ' · share link ready' : ''));
+        setCloudStatus('✓ Saved ' + totalSaved + ' video(s) to Cloud Archive' + (last && last.shareUrl ? ' · ' + last.shareUrl : ''), 'ok');
+      }
+      if (limitReached) {
+        toast('Free board full (10 items) — unlock Cloud for unlimited saves');
+        setCloudStatus('Free board limit reached (10 items). Paste a Cloud license key above to unlock unlimited saves.', 'warn');
+      } else if (errors.length && totalSaved === 0) {
+        toast('Cloud save failed: ' + errors[0]);
+        setCloudStatus('✗ ' + errors[0], 'err');
+      }
+      if (state.activeTab === 'settings') renderCloudSettings();
+      return { ok: totalSaved > 0, savedCount: totalSaved, limitReached: limitReached, error: errors[0] || null, shareUrl: last && last.shareUrl || null };
+    });
+  }
+
   // ---------------------------------------------------------- settings -----
   function renderSettings() {
     var provider = ai.normalizeProvider(state.settings.provider);
@@ -490,6 +642,7 @@
       st.className = 'status';
       st.textContent = 'Free plan — AI Deconstructor and channel snapshot diff are Pro features.';
     }
+    renderCloudSettings();
   }
 
   function activateLicense() {
@@ -582,6 +735,11 @@
       var id = btn.getAttribute('data-id');
       if (action === 'analyze') { location.hash = '#analyze=' + encodeURIComponent(id); }
       else if (action === 'remove') { removeSwipe(id); }
+      else if (action === 'cloud') {
+        var cv = findVideo(id);
+        if (btn) { btn.disabled = true; btn.textContent = 'Saving…'; }
+        cloudSaveItems(cv ? [cv] : []).then(function () { if (btn) { btn.disabled = false; btn.textContent = '☁️ Cloud'; } });
+      }
       else if (action === 'copy') {
         var v = findVideo(id);
         copyText(v ? v.title : '', 'Title copied');
@@ -618,6 +776,17 @@
       if (sc) copyText((sc.title ? sc.title + '\n\n' : '') + (sc.hook ? 'Hook: ' + sc.hook + '\n\n' : '') + sc.script, 'Script copied');
     });
     $('gateEnterKey').addEventListener('click', function () { location.hash = '#settings'; });
+
+    $('cloudSaveAllBtn').addEventListener('click', function () {
+      if (!state.swipe.length) { toast('No saved videos to send'); return; }
+      var btn = $('cloudSaveAllBtn');
+      btn.disabled = true; btn.textContent = 'Saving ' + state.swipe.length + '…';
+      cloudSaveItems(state.swipe).then(function () { btn.disabled = false; btn.textContent = '☁️ Save to Cloud Archive'; });
+    });
+    $('cloudSaveSettingsBtn').addEventListener('click', saveCloudSettingsFromInputs);
+    $('cloudCreateBoardBtn').addEventListener('click', createCloudBoard);
+    $('cloudTestBtn').addEventListener('click', testCloudConnection);
+    $('cloudDisconnectBtn').addEventListener('click', disconnectCloud);
 
     $('exportCsv').addEventListener('click', exportCSV);
     $('exportJson').addEventListener('click', exportJSON);

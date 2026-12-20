@@ -11,12 +11,14 @@ import './lib/outlier.js';
 import './lib/ai.js';
 import './lib/license.js';
 import './lib/youtube.js';
+import './lib/cloud.js';
 
 const TubeRadar = globalThis.TubeRadar;
 const ai = TubeRadar.ai;
 const license = TubeRadar.license;
 const outlier = TubeRadar.outlier;
 const youtube = TubeRadar.youtube;
+const cloud = TubeRadar.cloud;
 
 const DEFAULT_SETTINGS = {
   provider: 'openai',
@@ -164,6 +166,50 @@ async function handleFetchChannelBaseline(msg) {
   };
 }
 
+// --------------------------------------------------- Creative Archive Cloud -
+async function cloudFetch(req) {
+  try {
+    const res = await fetch(req.url, {
+      method: req.method,
+      headers: req.headers || {},
+      body: req.method === 'GET' || req.method === 'HEAD' ? undefined : req.body
+    });
+    let json = null;
+    try { json = await res.json(); } catch (e) { json = null; }
+    return { status: res.status, json: json };
+  } catch (e) {
+    return { status: 0, json: { ok: false, error: 'Network error: ' + String((e && e.message) || e) } };
+  }
+}
+
+async function handleCloudSave(msg) {
+  const config = cloud.normalizeConfig(msg.config);
+  if (!config.boardToken) return { ok: false, error: 'Connect a Creative Archive board first (Settings → Creative Archive Cloud).' };
+  const items = Array.isArray(msg.items) ? msg.items : (msg.item ? [msg.item] : []);
+  if (!items.length) return { ok: false, error: 'No items to save' };
+  const req = cloud.buildSaveRequest(config, items);
+  const r = await cloudFetch(req);
+  return cloud.interpretSaveResponse(r.status, r.json);
+}
+
+async function handleCloudCreateBoard(msg) {
+  const config = cloud.normalizeConfig(msg.config);
+  const clientId = String(msg.clientId || config.clientId || cloud.makeClientId());
+  const req = cloud.buildCreateBoardRequest(config, msg.name || 'TubeRadar Cloud Board', clientId);
+  const r = await cloudFetch(req);
+  const out = cloud.interpretBoardResponse(r.status, r.json);
+  out.clientId = clientId;
+  return out;
+}
+
+async function handleCloudBoardStatus(msg) {
+  const config = cloud.normalizeConfig(msg.config);
+  const req = cloud.buildBoardStatusRequest(config);
+  if (!req) return { ok: false, error: 'No board connected' };
+  const r = await cloudFetch(req);
+  return cloud.interpretBoardResponse(r.status, r.json);
+}
+
 // ------------------------------------------------------------- messaging ----
 chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
   (async () => {
@@ -174,6 +220,15 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
           break;
         case 'VERIFY_LICENSE':
           sendResponse(await handleVerifyLicense(msg));
+          break;
+        case 'CLOUD_SAVE_ITEMS':
+          sendResponse(await handleCloudSave(msg));
+          break;
+        case 'CLOUD_CREATE_BOARD':
+          sendResponse(await handleCloudCreateBoard(msg));
+          break;
+        case 'CLOUD_BOARD_STATUS':
+          sendResponse(await handleCloudBoardStatus(msg));
           break;
         case 'FETCH_CHANNEL_BASELINE':
           sendResponse(await handleFetchChannelBaseline(msg));
