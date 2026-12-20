@@ -11,6 +11,7 @@ require('../lib/detector.js');
 require('../lib/ai.js');
 require('../lib/license.js');
 require('../lib/youtube.js');
+require('../lib/cloud.js');
 
 var TubeRadar = globalThis.TubeRadar;
 var views = TubeRadar.views;
@@ -22,6 +23,7 @@ var detector = TubeRadar.detector;
 var ai = TubeRadar.ai;
 var license = TubeRadar.license;
 var youtube = TubeRadar.youtube;
+var cloud = TubeRadar.cloud;
 
 var passed = 0;
 var failed = [];
@@ -801,6 +803,76 @@ test('license.isCacheFresh', function () {
   eq(license.isCacheFresh(null, now), false);
   eq(license.isCacheFresh({ key: 'k', checkedAt: '2026-12-20T00:30:00Z' }, now), true);
   eq(license.isCacheFresh({ key: 'k', checkedAt: '2026-12-20T02:00:00Z' }, now), false);
+});
+
+// ---------------------------------------------- cloud (Creative Archive) --
+test('cloud.normalizeConfig defaults + https guard', function () {
+  var c = cloud.normalizeConfig(null);
+  eq(c.baseUrl, 'https://creative-archive.my99lover.workers.dev');
+  eq(c.boardToken, ''); eq(cloud.isConnected(c), false);
+  var c2 = cloud.normalizeConfig({ baseUrl: 'http://evil.example', boardToken: '  ca_abc123  ', licenseKey: ' LIC-1 ' });
+  eq(c2.baseUrl, 'https://creative-archive.my99lover.workers.dev');
+  eq(c2.boardToken, 'ca_abc123'); eq(c2.licenseKey, 'LIC-1'); eq(cloud.isConnected(c2), true);
+  eq(cloud.normalizeConfig({ baseUrl: 'https://creative-archive.my99lover.workers.dev///' }).baseUrl, 'https://creative-archive.my99lover.workers.dev');
+});
+test('cloud.mapVideoToItem maps TubeRadar video to canonical YouTube item', function () {
+  var v = {
+    videoId: 'zFcsXAEfKTE', title: 'AI Agent Audit Process', channelName: 'Kallaway', channelId: 'UC123',
+    url: 'https://www.youtube.com/shorts/zFcsXAEfKTE', isShort: true, views: 929447, multiplier: 92.94, tier: 'viral',
+    ageDays: 515, durationText: '', baselineMedian: 10000, viewsPerSub: 22.95, publishedText: '2025-07-22', viewsText: '929.4K views', badgeText: '👑 10x+ Viral'
+  };
+  var it = cloud.mapVideoToItem(v);
+  eq(it.platform, 'youtube'); eq(it.externalId, 'zFcsXAEfKTE'); eq(it.title, 'AI Agent Audit Process'); eq(it.advertiser, 'Kallaway');
+  eq(it.url, v.url); eq(it.thumbnailUrl, 'https://i.ytimg.com/vi/zFcsXAEfKTE/hqdefault.jpg');
+  eq(it.views, 929447); eq(it.multiplier, 92.94); eq(it.daysRunning, null);
+  assert(it.tags.indexOf('youtube') !== -1); assert(it.tags.indexOf('shorts') !== -1); assert(it.tags.indexOf('10x-outlier') !== -1); assert(it.tags.indexOf('ch-kallaway') !== -1);
+  eq(it.metrics.ageDays, 515); eq(it.metrics.isShort, true); eq(it.metrics.channelId, 'UC123'); eq(it.metrics.baselineMedian, 10000);
+});
+test('cloud.mapVideoToItem handles long-form tier fallback, missing id, chunking', function () {
+  var it = cloud.mapVideoToItem({ videoId: 'abc', title: 'T', channelName: 'C', multiplier: 4.5, tier: 'outlier', isShort: false });
+  assert(it.tags.indexOf('longform') !== -1); assert(it.tags.indexOf('3x-outlier') !== -1);
+  eq(it.url, 'https://www.youtube.com/watch?v=abc');
+  var t2 = cloud.mapVideoToItem({ videoId: 'v2', tier: 'viral' });
+  assert(t2.tags.indexOf('10x-outlier') !== -1); eq(t2.multiplier, null);
+  eq(cloud.mapVideosToItems([{ videoId: '1' }, { title: 'skip' }, null]).length, 1);
+  eq(cloud.chunkItems([1,2,3,4,5], 2).length, 3);
+  eq(cloud.chunkItems([], 50).length, 0);
+});
+test('cloud.buildSaveRequest adds board token + optional license header', function () {
+  var req = cloud.buildSaveRequest({ boardToken: 'ca_tok', licenseKey: 'LIC-9' }, [{ platform: 'youtube', externalId: 'zFcsXAEfKTE' }]);
+  eq(req.method, 'POST'); eq(req.url, 'https://creative-archive.my99lover.workers.dev/api/archive/items');
+  eq(req.headers['x-board-token'], 'ca_tok'); eq(req.headers['x-license-key'], 'LIC-9');
+  var body = JSON.parse(req.body);
+  eq(body.item.platform, 'youtube'); eq(body.item.externalId, 'zFcsXAEfKTE');
+  var req2 = cloud.buildSaveRequest({ boardToken: 'ca_tok' }, [{ id: 1 }, { id: 2 }]);
+  eq(req2.headers['x-license-key'], undefined);
+  eq(JSON.parse(req2.body).items.length, 2);
+});
+test('cloud.buildCreateBoardRequest', function () {
+  var req = cloud.buildCreateBoardRequest({ licenseKey: 'K' }, 'Tube Board', 'client_1');
+  eq(req.method, 'POST'); eq(req.url, 'https://creative-archive.my99lover.workers.dev/api/boards');
+  var b = JSON.parse(req.body);
+  eq(b.name, 'Tube Board'); eq(b.clientId, 'client_1'); eq(b.licenseKey, 'K');
+});
+test('cloud.interpretSaveResponse ok / FREE_ITEM_LIMIT / invalid token', function () {
+  var ok = cloud.interpretSaveResponse(200, { ok: true, saved: [{ id: 'bi_1' }], board: { slug: 'abc', shareUrl: 'https://x/board/abc' } });
+  eq(ok.ok, true); eq(ok.savedCount, 1); eq(ok.shareUrl, 'https://x/board/abc');
+  var lim = cloud.interpretSaveResponse(402, { ok: false, code: 'FREE_ITEM_LIMIT', error: 'full', upgradeUrl: 'https://g' });
+  eq(lim.ok, false); eq(lim.code, 'FREE_ITEM_LIMIT'); eq(lim.upgradeUrl, 'https://g');
+  var bad = cloud.interpretSaveResponse(401, { ok: false, code: 'INVALID_TOKEN', error: 'bad token' });
+  eq(bad.ok, false); eq(bad.error, 'bad token');
+  var net = cloud.interpretSaveResponse(0, { ok: false, error: 'Network error: x' });
+  eq(net.ok, false); eq(net.error, 'Network error: x');
+});
+test('cloud.buildBoardStatusRequest requires slug', function () {
+  eq(cloud.buildBoardStatusRequest({ boardToken: 't' }), null);
+  var req = cloud.buildBoardStatusRequest({ boardSlug: 'abc123' });
+  eq(req.method, 'GET'); eq(req.url, 'https://creative-archive.my99lover.workers.dev/api/boards/abc123');
+});
+test('cloud.makeClientId format', function () {
+  var id = cloud.makeClientId();
+  assert(id.indexOf('client_') === 0);
+  assert(id.length > 20);
 });
 
 // --------------------------------------------------------------- summary ---
