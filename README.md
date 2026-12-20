@@ -1,11 +1,12 @@
-# TubeRadar — YouTube Outlier Radar & AI Viral Script Deconstructor (MVP 1.0.0)
+# TubeRadar — YouTube Outlier Radar & AI Viral Script Deconstructor (v1.1.0)
 
 Local-first Manifest V3 extension for `youtube.com` + free Cloudflare Workers web app.
 
 - **Install free on Microsoft Edge**: **[TubeRadar on Microsoft Edge Add-ons →](https://microsoftedge.microsoft.com/addons/detail/lpomfnkbgkbiopbgjdcimhkbgjjfgfop)**
 - **Live web app / landing**: https://tuberadar.my99lover.workers.dev
 - **Gumroad Pro ($29 one-time)**: https://lovelife465.gumroad.com/l/tuberadar-pro (product permalink `tuberadar-pro`)
-- **Extension package**: `dist/tuberadar-extension-1.0.0.zip`
+- **Extension package**: `dist/tuberadar-extension-1.1.0.zip`
+- **Creative Archive Cloud (optional unified board, $19/mo)**: https://creative-archive.my99lover.workers.dev · https://lovelife465.gumroad.com/l/creative-archive-cloud
 
 ## What it does
 
@@ -15,6 +16,7 @@ Local-first Manifest V3 extension for `youtube.com` + free Cloudflare Workers we
 | Floating filter panel: All / 3x+ / 5x+ / 10x+, Shorts vs long-form, sort by recency-weighted Outlier score / views / newest | **Competitor channel snapshot diff** — save a channel's videos, then `🆕 NEW OUTLIER` chips on newly viral videos next visit |
 | Local Swipe File (`chrome.storage.local`) + CSV (RFC 4180 + formula-injection guard) / JSON export & import | |
 | Works on channel Videos tabs, search results, home and Shorts feeds (MutationObserver + SPA hooks + per-channel baselines fetched in the background) | |
+| **☁️ Creative Archive Cloud save** — connect a board token in **Studio → Settings & Pro → Creative Archive Cloud** (or create a free board there), then press **☁️ Save to Cloud Archive** on the Swipe File toolbar or **☁️ Cloud** on any video card. Saves to the unified Creative Archive board (`https://creative-archive.my99lover.workers.dev`) with a read-only share link `/board/{slug}`. Free: 1 board · up to 10 items; Cloud $19/mo: unlimited (paste your license key in settings) | |
 
 ## Install
 
@@ -25,7 +27,7 @@ Local-first Manifest V3 extension for `youtube.com` + free Cloudflare Workers we
 ## Layout
 
 ```
-manifest.json            MV3 (permissions: storage; hosts: youtube.com, AI APIs, gumroad.com)
+manifest.json            MV3 (permissions: storage; hosts: youtube.com, AI APIs, gumroad.com, creative-archive.my99lover.workers.dev)
 content.js/.css          YouTube content script: badges, filter panel, swipe save, snapshot chips
 background.js            FETCH_AI · VERIFY_LICENSE · FETCH_CHANNEL_BASELINE · OPEN_STUDIO
 studio.html/.css/.js     Swipe File · Channel Snapshots · AI Deconstructor · Settings & Pro
@@ -38,8 +40,9 @@ lib/prompt.js            AI deconstructor prompt builder + JSON parser (shared w
 lib/ai.js                BYOK provider adapters (shared with web)
 lib/csv.js               CSV / JSON swipe export
 lib/license.js           Gumroad license verification
+lib/cloud.js             Creative Archive Cloud mapping + save/create-board request helpers
 lib/youtube.js           channel page (ytInitialData) + RSS parsing for baselines
-tests/run-tests.js       70 extension unit tests (dependency-free)
+tests/run-tests.js       78 extension unit tests (dependency-free)
 tests/worker-tests.mjs   13 Worker tests incl. mocked-fetch handler pipelines
 web/                     Cloudflare Worker + static assets (landing, free radar, privacy)
 store/                   1280×800 screenshots ×3, 440×280 tile, 300×300 logo, 600×600 thumbnail
@@ -48,11 +51,11 @@ store/                   1280×800 screenshots ×3, 440×280 tile, 300×300 logo
 ## Commands
 
 ```bash
-bash scripts/test.sh            # syntax checks + 70 extension tests + 13 Worker tests
+bash scripts/test.sh            # syntax checks + 78 extension tests + 13 Worker tests (91 total)
 python3 scripts/make_icons.py   # icons/icon{16,32,48,128,300,512}.png
 python3 scripts/make_store_images.py
 python3 scripts/sync_web.py     # copy shared libs + art into web/public
-python3 scripts/package.py      # dist/tuberadar-extension-1.0.0.zip
+python3 scripts/package.py      # dist/tuberadar-extension-1.1.0.zip
 
 # Deploy the web app (use Node >= 22.19 for wrangler 4; CLOUDFLARE_API_TOKEN is read from env)
 cd web && wrangler deploy       # → https://tuberadar.my99lover.workers.dev

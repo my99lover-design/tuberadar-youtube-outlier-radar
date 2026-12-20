@@ -5,7 +5,7 @@ Canonical URL: https://tuberadar.my99lover.workers.dev/privacy
 
 ## Short version
 
-TubeRadar has **no accounts, no analytics, no cookies and no TubeRadar server that stores your data**. The browser extension keeps everything in your browser's local storage. The free web tools read public YouTube pages through our Cloudflare Worker and do not store them. Your AI request goes directly from your browser to the AI provider whose API key you entered.
+TubeRadar has **no accounts, no analytics, no cookies and by default no TubeRadar server that stores your data**. The browser extension keeps everything in your browser's local storage. The free web tools read public YouTube pages through our Cloudflare Worker and do not store them. Your AI request goes directly from your browser to the AI provider whose API key you entered. An optional **Creative Archive Cloud** save is uploaded only when you connect a board token in Settings and press the ☁️ button.
 
 ## 1. The browser extension
 
@@ -13,7 +13,8 @@ TubeRadar has **no accounts, no analytics, no cookies and no TubeRadar server th
 - **Where it is stored:** your saved Swipe File, channel snapshots, baseline cache, settings and (if you enter one) your AI API key and Gumroad license cache live in `chrome.storage.local` inside your own browser profile. Nothing is uploaded to us.
 - **AI Deconstructor (Pro):** when you run an analysis, the video title/description/transcript you selected and your prompt are sent from your browser directly to the AI provider you chose (OpenAI, Anthropic or Google) using your own API key. Their handling of that request is covered by their policies.
 - **License check:** a license key you enter is sent to Gumroad's license verification API (`api.gumroad.com`) to confirm your purchase.
-- **Permissions:** `storage` (save your local swipe file/settings) and host access to youtube.com (read public channel pages for baselines), the three AI API endpoints and Gumroad's license API. No permission is used for anything else.
+- **Creative Archive Cloud (optional):** if you paste a board token in **Studio → Settings & Pro → Creative Archive Cloud** (and optionally a Creative Archive Cloud license key) and press **☁️ Cloud** / **☁️ Save to Cloud Archive**, the selected saved videos (title, channel, views, outlier multiplier, age, thumbnail/link) are sent to the Creative Archive Worker (`https://creative-archive.my99lover.workers.dev`) and stored on your board, which has a read-only public page at `/board/{slug}`. The token and license key stay in `chrome.storage.local`; they are sent only to that Worker. If you never connect a board, nothing is uploaded.
+- **Permissions:** `storage` (save your local swipe file/settings) and host access to youtube.com (read public channel pages for baselines), the three AI API endpoints, Gumroad's license API, and `creative-archive.my99lover.workers.dev` for the optional Cloud Archive save. No permission is used for anything else.
 
 ## 2. This website (free web radar & AI deconstructor)
 
