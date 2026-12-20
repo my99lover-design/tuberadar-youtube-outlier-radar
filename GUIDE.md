@@ -7,6 +7,7 @@ Thank you for buying **TubeRadar Pro**! This guide gets you from download to you
 - `README.md` / `GUIDE.md` — this documentation
 
 **Your links**
+- Install free on Microsoft Edge Add-ons: https://microsoftedge.microsoft.com/addons/detail/lpomfnkbgkbiopbgjdcimhkbgjjfgfop
 - Free web outlier radar & BYOK AI deconstructor (no license needed): https://tuberadar.my99lover.workers.dev
 - Privacy policy: https://tuberadar.my99lover.workers.dev/privacy
 - Source & issue board: https://github.com/my99lover-design/tuberadar-youtube-outlier-radar
@@ -17,7 +18,7 @@ Thank you for buying **TubeRadar Pro**! This guide gets you from download to you
 ## 1. Install the extension
 
 ### Option A — Microsoft Edge Add-ons
-1. Open the Edge Add-ons listing for **TubeRadar** (link on the web page / GitHub README once the review is live).
+1. Open the Edge Add-ons listing for **TubeRadar**: https://microsoftedge.microsoft.com/addons/detail/lpomfnkbgkbiopbgjdcimhkbgjjfgfop
 2. Click **Get → Add extension**.
 
 ### Option B — Load unpacked (Chrome, Edge, Brave, any Chromium 116+ browser)
