@@ -2,6 +2,7 @@
 
 Local-first Manifest V3 extension for `youtube.com` + free Cloudflare Workers web app.
 
+- **Install free on Microsoft Edge**: **[TubeRadar on Microsoft Edge Add-ons →](https://microsoftedge.microsoft.com/addons/detail/lpomfnkbgkbiopbgjdcimhkbgjjfgfop)**
 - **Live web app / landing**: https://tuberadar.my99lover.workers.dev
 - **Gumroad Pro ($29 one-time)**: https://lovelife465.gumroad.com/l/tuberadar-pro (product permalink `tuberadar-pro`)
 - **Extension package**: `dist/tuberadar-extension-1.0.0.zip`
@@ -14,6 +15,12 @@ Local-first Manifest V3 extension for `youtube.com` + free Cloudflare Workers we
 | Floating filter panel: All / 3x+ / 5x+ / 10x+, Shorts vs long-form, sort by recency-weighted Outlier score / views / newest | **Competitor channel snapshot diff** — save a channel's videos, then `🆕 NEW OUTLIER` chips on newly viral videos next visit |
 | Local Swipe File (`chrome.storage.local`) + CSV (RFC 4180 + formula-injection guard) / JSON export & import | |
 | Works on channel Videos tabs, search results, home and Shorts feeds (MutationObserver + SPA hooks + per-channel baselines fetched in the background) | |
+
+## Install
+
+- **Microsoft Edge Add-ons (free extension)**: **[Install TubeRadar on Microsoft Edge →](https://microsoftedge.microsoft.com/addons/detail/lpomfnkbgkbiopbgjdcimhkbgjjfgfop)**
+- **Free web radar (no install, BYOK)**: https://tuberadar.my99lover.workers.dev
+- **Pro license ($29 one-time, Gumroad)**: https://lovelife465.gumroad.com/l/tuberadar-pro
 
 ## Layout
 
