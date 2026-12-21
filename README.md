@@ -4,9 +4,9 @@ Local-first Manifest V3 extension for `youtube.com` + free Cloudflare Workers we
 
 - **Install free on Microsoft Edge**: **[TubeRadar on Microsoft Edge Add-ons →](https://microsoftedge.microsoft.com/addons/detail/lpomfnkbgkbiopbgjdcimhkbgjjfgfop)**
 - **Live web app / landing**: https://tuberadar.my99lover.workers.dev
-- **Gumroad Pro ($29 one-time)**: https://lovelife465.gumroad.com/l/tuberadar-pro (product permalink `tuberadar-pro`)
+- **Gumroad Pro ($29 one-time → $20.30 with `EDGE30`, 30% off until Dec 22, 2026 15:45 KST, auto-applied at checkout · 30-day money-back guarantee)**: https://lovelife465.gumroad.com/l/tuberadar-pro?wanted=true (product permalink `tuberadar-pro`)
 - **Extension package**: `dist/tuberadar-extension-1.1.0.zip`
-- **Creative Archive Cloud (optional unified board, $19/mo)**: https://creative-archive.my99lover.workers.dev · https://lovelife465.gumroad.com/l/creative-archive-cloud
+- **Creative Archive Cloud (optional unified board, $19/mo → $13.30/mo with `EDGE30` until Dec 22, 2026 15:45 KST)**: https://creative-archive.my99lover.workers.dev · https://lovelife465.gumroad.com/l/creative-archive-cloud?wanted=true
 
 ## What it does
 
@@ -22,7 +22,7 @@ Local-first Manifest V3 extension for `youtube.com` + free Cloudflare Workers we
 
 - **Microsoft Edge Add-ons (free extension)**: **[Install TubeRadar on Microsoft Edge →](https://microsoftedge.microsoft.com/addons/detail/lpomfnkbgkbiopbgjdcimhkbgjjfgfop)**
 - **Free web radar (no install, BYOK)**: https://tuberadar.my99lover.workers.dev
-- **Pro license ($29 one-time, Gumroad)**: https://lovelife465.gumroad.com/l/tuberadar-pro
+- **Pro license ($29 one-time, Gumroad)**: https://lovelife465.gumroad.com/l/tuberadar-pro?wanted=true
 
 ## Layout
 
@@ -84,6 +84,6 @@ cd web && wrangler deploy       # → https://tuberadar.my99lover.workers.dev
 ## Gumroad
 
 Product permalink expected by `lib/license.js` and the landing page: **`tuberadar-pro`**
-(`https://lovelife465.gumroad.com/l/tuberadar-pro`). Create/publish the Gumroad product
+(`https://lovelife465.gumroad.com/l/tuberadar-pro?wanted=true`). Create/publish the Gumroad product
 with this permalink and the $29 price; license verification works immediately because
 Gumroad's `/v2/licenses/verify` only needs the permalink and key.
