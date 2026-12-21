@@ -1,6 +1,7 @@
 // TubeRadar — Cloudflare Worker tests (pure parsing + full handler pipeline
 // with a mocked upstream fetch). Run: node tests/worker-tests.mjs
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import worker, { handleAnalyzeChannel, handleVideoMeta } from '../web/src/index.js';
 import {
   parseViews, parseAgo, parseSubscribers, formatCompact, formatAge, median, mean,
@@ -390,6 +391,37 @@ await test('routing: /privacy, unknown /api → 404, OPTIONS → 204', async () 
   assert.equal(opt.status, 204);
   const idx = await worker.fetch(new Request('https://tuberadar.my99lover.workers.dev/'), ASSETS_MOCK);
   assert.equal(idx.status, 200);
+});
+
+// ------------------------------------------------------ landing page CTA ---
+await test('web landing: conversion banner + CTAs', () => {
+  const html = readFileSync(new URL('../web/public/index.html', import.meta.url), 'utf8');
+  const app = readFileSync(new URL('../web/public/app.js', import.meta.url), 'utf8');
+  assert.ok(html.indexOf('id="topPromoBanner"') > -1);
+  assert.ok(html.indexOf('30-day money-back guarantee') > -1);
+  assert.ok(html.indexOf('No API/server markup') > -1);
+  assert.ok(html.indexOf('https://lovelife465.gumroad.com/l/tuberadar-pro') > -1);
+  assert.ok(html.indexOf('https://lovelife465.gumroad.com/l/creative-archive-cloud') > -1);
+  assert.ok(html.indexOf('https://microsoftedge.microsoft.com/addons/detail/lpomfnkbgkbiopbgjdcimhkbgjjfgfop') > -1);
+  assert.ok(html.indexOf('https://creative-archive.my99lover.workers.dev/') > -1);
+  assert.ok(html.indexOf('https://adradar.my99lover.workers.dev/') > -1);
+  assert.ok(html.indexOf('data-dismiss-promo') > -1);
+  assert.ok(app.indexOf('Unified Cloud') > -1);
+  assert.ok(app.indexOf('no API markup') > -1);
+  assert.ok(app.indexOf('creative-archive-cloud') > -1);
+});
+await test('web landing: 1-click live demo + 10s reel', () => {
+  const html = readFileSync(new URL('../web/public/index.html', import.meta.url), 'utf8');
+  const app = readFileSync(new URL('../web/public/app.js', import.meta.url), 'utf8');
+  assert.ok(html.indexOf('id="liveDemoBtn"') > -1);
+  assert.ok(html.indexOf('id="demoStage"') > -1);
+  assert.ok(html.indexOf('id="demoReel"') > -1);
+  assert.ok(html.indexOf('/img/demo-10s.webp') > -1);
+  assert.ok(html.indexOf('data-step="4"') > -1);
+  assert.ok(app.indexOf('function runLiveDemo()') > -1);
+  assert.ok(app.indexOf('DEMO_AI_RESULT') > -1);
+  assert.ok(app.indexOf('LIVE DEMO — sample AI output') > -1);
+  assert.ok(html.indexOf('aiSampleBtn') > -1);
 });
 
 // --------------------------------------------------------------- summary ---

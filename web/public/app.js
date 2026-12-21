@@ -13,6 +13,7 @@
   var LS_PROVIDER = 'tuberadar.web.provider';
   var LS_MODEL = 'tuberadar.web.model';
   var GUMROAD_URL = 'https://lovelife465.gumroad.com/l/tuberadar-pro';
+  var CLOUD_URL = 'https://lovelife465.gumroad.com/l/creative-archive-cloud';
 
   var state = { radar: null, videoMeta: null, aiContext: null, busy: false, lastAiResult: null, radarBusy: false };
 
@@ -73,15 +74,15 @@
   }
 
   function scanChannel() {
-    if (state.radarBusy) return;
+    if (state.radarBusy) return Promise.resolve();
     var input = ($('radarInput').value || '').trim();
-    if (!input) { setRadarStatus('Paste a YouTube channel URL first (e.g. https://www.youtube.com/@MrBeast).', true); return; }
-    if (looksLikeVideo(input) && !looksLikeChannel(input)) { getVideoMeta(); return; }
+    if (!input) { setRadarStatus('Paste a YouTube channel URL first (e.g. https://www.youtube.com/@MrBeast).', true); return Promise.resolve(); }
+    if (looksLikeVideo(input) && !looksLikeChannel(input)) { return getVideoMeta(); }
     state.radarBusy = true;
     $('scanChannelBtn').disabled = true;
     $('videoMetaBtn').disabled = true;
     setRadarStatus('Reading the channel\'s public Videos page + RSS feed…', false);
-    apiPost('/api/analyze-channel', { url: input }).then(function (r) {
+    return apiPost('/api/analyze-channel', { url: input }).then(function (r) {
       state.radarBusy = false;
       $('scanChannelBtn').disabled = false;
       $('videoMetaBtn').disabled = false;
@@ -99,15 +100,15 @@
   }
 
   function getVideoMeta() {
-    if (state.radarBusy) return;
+    if (state.radarBusy) return Promise.resolve();
     var input = ($('radarInput').value || '').trim();
-    if (!input) { setRadarStatus('Paste a YouTube video URL first (e.g. https://www.youtube.com/watch?v=…).', true); return; }
-    if (looksLikeChannel(input) && !looksLikeVideo(input)) { scanChannel(); return; }
+    if (!input) { setRadarStatus('Paste a YouTube video URL first (e.g. https://www.youtube.com/watch?v=…).', true); return Promise.resolve(); }
+    if (looksLikeChannel(input) && !looksLikeVideo(input)) { return scanChannel(); }
     state.radarBusy = true;
     $('scanChannelBtn').disabled = true;
     $('videoMetaBtn').disabled = true;
     setRadarStatus('Reading the video\'s public page, captions and channel baseline…', false);
-    apiPost('/api/video-meta', { url: input }).then(function (r) {
+    return apiPost('/api/video-meta', { url: input }).then(function (r) {
       state.radarBusy = false;
       $('scanChannelBtn').disabled = false;
       $('videoMetaBtn').disabled = false;
@@ -186,7 +187,9 @@
     html += '</div>';
 
     html += '<div class="radar-foot"><button class="btn" type="button" id="radarCsvBtn">⬇ Export this scan as CSV</button>';
-    html += '<a class="btn primary" href="' + esc(GUMROAD_URL) + '" target="_blank" rel="noopener">Get TubeRadar Pro — $29 — badges on YouTube itself ↗</a></div>';
+    html += '<a class="btn primary" href="' + esc(GUMROAD_URL) + '" target="_blank" rel="noopener">Get TubeRadar Pro — $29 — badges on YouTube itself ↗</a>';
+    html += '<a class="btn" href="' + esc(CLOUD_URL) + '" target="_blank" rel="noopener">Unified Cloud — $19/mo ↗</a></div>';
+    html += '<p class="muted-small">Pro is $29 one-time — not $42–$89/month · BYOK: you pay your AI provider directly, no API markup · 30-day money-back guarantee.</p>';
     box.innerHTML = html;
     var csvBtn = $('radarCsvBtn');
     if (csvBtn) csvBtn.addEventListener('click', exportRadarCSV);
@@ -259,6 +262,10 @@
     if (v.description) {
       html += '<div class="muted-small" style="margin-top:10px">Description</div><div class="vm-desc">' + esc(v.description) + '</div>';
     }
+    html += '<div class="upsell"><h3>Put Outlier badges on every YouTube card</h3>';
+    html += '<p class="muted-small" style="margin:0 0 10px">TubeRadar Pro adds the AI Deconstructor, Outlier badges, filters, the local swipe file and channel snapshot diff straight into your YouTube pages. <b>$29 one-time</b> — not $42–$89/month. BYOK: no API markup. 30-day money-back guarantee.</p>';
+    html += '<div class="upsell-actions"><a class="btn primary" href="' + esc(GUMROAD_URL) + '" target="_blank" rel="noopener">Get TubeRadar Pro — $29 ↗</a>';
+    html += '<a class="btn" href="' + esc(CLOUD_URL) + '" target="_blank" rel="noopener">Unified Cloud — $19/mo ↗</a></div></div>';
     box.innerHTML = html;
   }
 
@@ -348,10 +355,10 @@
     el.textContent = msg;
   }
 
-  function renderAiResult(parsed) {
+  function renderAiResult(parsed, opts) {
     var box = $('aiResult');
     if (!parsed) {
-      box.innerHTML = '<div class="result-empty"><div class="emoji">🎬</div><p>Your <b>first-15-second hook pattern</b>, <b>5 title formulas</b> and <b>3 scripts</b> will appear here.</p></div>';
+      box.innerHTML = '<div class="result-empty"><div class="emoji">🎬</div><p>Your <b>first-15-second hook pattern</b>, <b>5 title formulas</b> and <b>3 scripts</b> will appear here.</p><p class="muted-small">Free on this page: BYOK AI deconstructor · Pro <b>$29 one-time</b> puts it inside every YouTube video card — 30-day money-back guarantee.</p></div>';
       return;
     }
     if (!parsed.ok) {
@@ -359,6 +366,9 @@
       return;
     }
     var html = '';
+    if (opts && opts.demo) {
+      html += '<div class="demo-result-note"><b>● LIVE DEMO — sample AI output</b><br>The outlier scan above is live YouTube data; this deconstruction is a pre-computed sample so you can see the exact format without a key. Paste your own OpenAI / Claude / Gemini key and press <b>✨ Deconstruct</b> to run it live on any video.</div>';
+    }
     html += '<div class="result-block"><h3>🎣 First 15-second hook</h3><div class="hook-text">' + esc(parsed.hook15s || '—') + '</div>';
     if (parsed.hookPattern) html += '<p style="color:#cbd5e1;margin:8px 0 0;font-size:13px">' + esc(parsed.hookPattern) + '</p>';
     html += '</div>';
@@ -395,8 +405,9 @@
       html += '</ul></div>';
     }
     html += '<div class="upsell"><h3>Want this inside YouTube itself?</h3>';
-    html += '<p class="muted-small" style="margin:0 0 10px">TubeRadar Pro adds the AI Deconstructor, Outlier badges, filters, the local swipe file and channel snapshot diff straight into your YouTube pages. $29 one-time — not $42–$89/month.</p>';
-    html += '<a class="btn primary" href="' + esc(GUMROAD_URL) + '" target="_blank" rel="noopener">Get TubeRadar Pro — $29 ↗</a></div>';
+    html += '<p class="muted-small" style="margin:0 0 10px">TubeRadar Pro adds the AI Deconstructor, Outlier badges, filters, the local swipe file and channel snapshot diff straight into your YouTube pages. <b>$29 one-time</b> — not $42–$89/month. BYOK: you pay your AI provider directly, no API markup. 30-day money-back guarantee.</p>';
+    html += '<div class="upsell-actions"><a class="btn primary" href="' + esc(GUMROAD_URL) + '" target="_blank" rel="noopener">Get TubeRadar Pro — $29 ↗</a>';
+    html += '<a class="btn" href="' + esc(CLOUD_URL) + '" target="_blank" rel="noopener">Unified Cloud — $19/mo ↗</a></div></div>';
     box.innerHTML = html;
   }
 
@@ -483,7 +494,147 @@
     setAiContext({ videoId: '', channelName: 'CreatorLab', views: 4200000, multiplier: 10.4, ageDays: 2, isShort: false, durationSeconds: 1122 });
   }
 
+  // ---------------------------------------------------------- live demo -----
+  var DEMO_AI_RESULT = {
+    ok: true,
+    hook15s: 'Most hooks die in three seconds. Mine almost did too.',
+    hookPattern: 'Failure-first confession + open loop: the creator admits a failed attempt, then promises the 7th hook that got 10x views — and only closes the loop at the end.',
+    whyItWorked: 'It opens with a loss instead of a win, which reads as honest, and delays the answer until the payoff — giving the viewer a reason to stay through the whole breakdown.',
+    titleFormulas: [
+      { formula: 'I Tested [N] [Things] (One Got [Extreme Result])', example: 'I Tested 7 Viral Hooks (One Got 10x Views)' },
+      { formula: 'The [N]-Second [Trick] That Broke My [Metric]', example: 'The 3-Second Hook That Broke My Retention Graph' },
+      { formula: 'Why [Common Advice] Failed — and What Replaced It', example: 'Why “Start With a Question” Failed — and What Replaced It' },
+      { formula: '[Result] in [Timeframe]: Here Is the Exact Formula', example: '10x Views in 30 Days: Here Is the Exact Hook Formula' },
+      { formula: 'I Rewrote My [Thing] [N] Times — This One Won', example: 'I Rewrote My Intro 7 Times — This One Won' }
+    ],
+    scripts: [
+      {
+        format: 'longform',
+        title: 'Long-form — 8-minute breakdown',
+        hook: 'Most hooks die in three seconds. Mine almost did too.',
+        script: '0:00 — Confess the failure first: “My first hook test flopped.”\n0:15 — Open the loop: “But hook number seven got 10x views — and I only found out why at day 30.”\n0:45 — Show the 7 hooks on screen, ranked by retention.\n3:00 — Break down the winner: failure admission → open loop → delayed payoff.\n6:30 — Rewrite the formula for your niche with one worked example.\n7:40 — Pay off the loop and ask for the comment answer.'
+      },
+      {
+        format: 'shorts',
+        title: 'Shorts — 35-second vertical cut',
+        hook: 'I tested 7 hooks. Only one got 10x views.',
+        script: '0–3s: “I tested 7 hooks. Only one got 10x views.”\n3–12s: Quick cuts of the 7 openings on the same video — 6 fail.\n12–24s: “The winner starts by admitting it failed... then opens a loop you only close at the end.”\n24–35s: “Save this before your next upload — and comment the hook you want me to test next.”'
+      },
+      {
+        format: 'longform',
+        title: 'Variation — your channel angle (Korean personal-finance)',
+        hook: '월급날 오후 3시, 통장에 남는 돈이 달라지는 이유.',
+        script: '0:00 — “월급날 오후 3시, 통장에 남는 돈이 달라지는 이유.”\n0:15 — “제가 먼저 실패한 공격을 하나 보여드릴게요.”로 루프 열기.\n2:00 — 7개 훅을 잔존율 순으로 비교.\n5:30 — 당첨 훅 공식(실패 인정 → 루프 → 늦은 보상)을 월급·청약·연금 사례로 재현.\n7:30 — 루프를 닫고 댓글 질문으로 마무리.'
+      }
+    ],
+    retentionBeats: [
+      { time: '0:00', beat: 'Failure confession — stops the skip reflex' },
+      { time: '0:15', beat: 'Open loop — “I only found out why at day 30”' },
+      { time: '0:45', beat: 'Ranked 7 hooks on screen — payoff promise' },
+      { time: '3:00', beat: 'Winner breakdown: failure → loop → delayed payoff' },
+      { time: '7:40', beat: 'Close the loop + comment prompt' }
+    ]
+  };
+  var DEMO_MS = 10000;
+  var demoState = { timers: [], raf: 0 };
+  function demoClear() {
+    for (var i = 0; i < demoState.timers.length; i++) clearTimeout(demoState.timers[i]);
+    demoState.timers = [];
+    if (demoState.raf) { cancelAnimationFrame(demoState.raf); demoState.raf = 0; }
+  }
+  function demoSetStep(n) {
+    var steps = document.querySelectorAll('#demoSteps li');
+    for (var i = 0; i < steps.length; i++) {
+      var s = Number(steps[i].getAttribute('data-step'));
+      steps[i].classList.toggle('on', s === n);
+      steps[i].classList.toggle('done', s < n || n === 99);
+    }
+  }
+  function demoSleep(ms) {
+    return new Promise(function (resolve) { demoState.timers.push(setTimeout(resolve, ms)); });
+  }
+  function runLiveDemo() {
+    demoClear();
+    var stage = $('demoStage');
+    if (stage) stage.hidden = false;
+    var bar = $('demoBar');
+    if (bar) bar.style.width = '0%';
+    if ($('demoTimer')) $('demoTimer').textContent = '10';
+    $('demoStepText').textContent = 'Step 1 / 4 — scanning @MrBeast live…';
+    demoSetStep(1);
+    var radar = $('radar');
+    if (radar && radar.scrollIntoView) radar.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    var t0 = Date.now();
+    function tick() {
+      var elapsed = Date.now() - t0;
+      if ($('demoTimer')) $('demoTimer').textContent = String(Math.max(0, Math.ceil((DEMO_MS - elapsed) / 1000)));
+      if (bar) bar.style.width = Math.min(100, (elapsed / DEMO_MS) * 100) + '%';
+      if (elapsed < DEMO_MS) demoState.raf = requestAnimationFrame(tick);
+    }
+    demoState.raf = requestAnimationFrame(tick);
+
+    $('radarInput').value = 'https://www.youtube.com/@MrBeast/videos';
+    Promise.resolve(scanChannel()).then(function () {
+      var data = state.radar;
+      var ok = !!(data && data.videos && data.videos.length);
+      var topIdx = 0;
+      if (ok) {
+        for (var i = 1; i < data.videos.length; i++) {
+          if ((data.videos[i].multiplier || 0) > (data.videos[topIdx].multiplier || 0)) topIdx = i;
+        }
+      }
+      return demoSleep(500).then(function () {
+        demoSetStep(2);
+        if (ok) {
+          $('demoStepText').textContent = 'Step 2 / 4 — live scan ✓ ' + data.videos.length + ' videos · median ' + viewsLib.formatCompact((data.stats && data.stats.medianViews) || 0) + ' views — top outlier picked';
+        } else {
+          $('demoStepText').textContent = 'Step 2 / 4 — channel scan unavailable — showing the sample outlier instead';
+        }
+        return demoSleep(1100);
+      }).then(function () {
+        demoSetStep(3);
+        $('demoStepText').textContent = 'Step 3 / 4 — sending the top outlier to the AI Deconstructor…';
+        if (ok) {
+          useVideoFromRadar(topIdx);
+          var v = data.videos[topIdx];
+          setAiContext({ videoId: v.videoId, channelName: (data.channel && data.channel.title) || '', views: v.views, multiplier: v.multiplier, ageDays: v.ageDays, isShort: v.isShort, durationSeconds: null });
+          $('aiTranscript').value = 'Most hooks die in three seconds. Mine almost did too. So I tested seven viral hooks on the exact same video. The first one? A total failure. The fifth got decent retention. But the seventh got ten times my channel\'s normal views. Here is the formula: admit the failure first, then open a loop you only close at the end.';
+        } else {
+          loadAiSample();
+        }
+        return demoSleep(1200);
+      }).then(function () {
+        demoSetStep(4);
+        state.lastAiResult = DEMO_AI_RESULT;
+        renderAiResult(DEMO_AI_RESULT, { demo: true });
+        $('demoStepText').textContent = 'Step 4 / 4 — sample AI deconstruction: hook, 5 title formulas, 3 scripts';
+        var box = $('aiResult');
+        if (box && box.scrollIntoView) box.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        var remain = 7000 - (Date.now() - t0);
+        return demoSleep(Math.max(300, remain));
+      });
+    }).then(function () {
+      demoSetStep(99);
+      $('demoStepText').textContent = '✓ Demo complete — live outlier scan + sample AI deconstruction. Run it live with your own key.';
+      var box = $('aiResult');
+      if (box) { box.classList.add('demo-flash'); setTimeout(function () { box.classList.remove('demo-flash'); }, 1200); }
+      toast('Demo complete — live outlier scan + sample AI deconstruction');
+    });
+  }
+
+  function initPromoBanner() {
+    var el = $('topPromoBanner');
+    if (!el) return;
+    try { if (localStorage.getItem('tuberadar.promo.dismissed.v1') === '1') el.hidden = true; } catch (e) { /* ignore */ }
+    var btn = el.querySelector('[data-dismiss-promo]');
+    if (btn) btn.addEventListener('click', function () {
+      el.hidden = true;
+      try { localStorage.setItem('tuberadar.promo.dismissed.v1', '1'); } catch (e) { /* ignore */ }
+    });
+  }
+
   function init() {
+    initPromoBanner();
     try {
       var savedProvider = localStorage.getItem(LS_PROVIDER);
       if (savedProvider) $('aiProvider').value = ai.normalizeProvider(savedProvider);
@@ -518,7 +669,14 @@
       refreshKeyUi();
     });
     $('aiAnalyzeBtn').addEventListener('click', runAiAnalyze);
-    $('aiSampleBtn').addEventListener('click', loadAiSample);
+    $('aiSampleBtn').addEventListener('click', function () {
+      loadAiSample();
+      state.lastAiResult = DEMO_AI_RESULT;
+      renderAiResult(DEMO_AI_RESULT, { demo: true });
+      toast('Sample outlier loaded — sample AI result shown (no key needed)');
+    });
+    $('liveDemoBtn').addEventListener('click', runLiveDemo);
+    $('demoReelPlayBtn').addEventListener('click', function (ev) { ev.preventDefault(); runLiveDemo(); });
     $('aiForgetBtn').addEventListener('click', function () {
       writeKeys({});
       try { localStorage.removeItem(LS_PROVIDER); localStorage.removeItem(LS_MODEL); } catch (e) { /* ignore */ }
